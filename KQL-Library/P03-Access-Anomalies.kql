@@ -193,7 +193,7 @@ CloudAppEvents
 //       validation workspace the busiest user reached 64 interactions in one hour (whole table, 9 active user-hours),
 //       far below the 500 threshold: this threshold targets API traffic, not the Copilot interface.
 //       Direct calls to a Foundry or Azure OpenAI deployment (curl, SDK, key or Entra token) are not agent
-//       runs and do not reach CloudAppEvents: for that path see Q6b, Q6c and Q6d, which read AzureDiagnostics.
+//       runs and do not reach CloudAppEvents: for that path see Q6b to Q6f, which read AzureDiagnostics.
 // -----------------------------------------------------------------------------
 CloudAppEvents
 | where TimeGenerated > ago(7d)
@@ -320,7 +320,8 @@ AzureDiagnostics
 // Use: Detect many distinct callers against the same deployment within one hour, each one below the
 //      per-caller ceiling of Q6b. It is a first attempt at correlation across accounts. A real campaign
 //      spreads its queries over thousands of accounts and proxies; this query only counts distinct
-//      callers (identities or IPs) and does not link accounts that belong to the same operator.
+//      callers (identities or IPs) and does not link accounts that belong to the same operator
+//      (Q6e relates identities and IPs; Q6f measures call cadence).
 //      Thresholds: at least 10 callers and 2000 total calls in one hour, none above 500 (calibrate)
 // Reference: MITRE ATLAS AML.T0040; OWASP LLM Top 10 2026, LLM06 (LLM10:2025 in the 2025 edition)
 // Source: AzureDiagnostics, same prerequisites as Q6b (diagnostic setting, logs can arrive late).
@@ -356,6 +357,111 @@ AzureDiagnostics
 | where TotalCalls >= MinTotalCalls and Callers >= MinCallers and MaxPerCaller <= PerCallerCeiling
 | project Hour, _ResourceId, TotalCalls, Callers, MaxPerCaller, SampleCallers
 | sort by TotalCalls desc
+
+
+// -----------------------------------------------------------------------------
+// Q6e: Direct Model Extraction, Identities and IPs Behind the Same Activity
+// Use: Relate callers instead of judging each one alone. Two patterns over the same deployment
+//      in 24 hours: one IP used by many identities (a proxy or a shared egress for several
+//      accounts), and one identity calling from many IPs (a rotated or distributed source).
+//      Each caller can look normal on its own; the relation is the signal.
+//      Thresholds: at least 100 calls per anchor and 5 or more distinct counterparts (calibrate)
+// Reference: MITRE ATLAS AML.T0040; OWASP LLM Top 10 2026, LLM06 (LLM10:2025 in the 2025 edition)
+// Source: AzureDiagnostics, same prerequisites as Q6b (diagnostic setting, logs can arrive late).
+// Limit: only calls that carry an identity can be related. A call authenticated with a key carries
+//      no callerObjectId (on the validation workspace, 99 of 199 create-response rows carry it, and
+//      the calls made with a key show only the caller IP), so it is dropped here and stays visible
+//      only by IP in Q6b to Q6d. Disabling key authentication (disableLocalAuth) makes this query
+//      cover every call. Linking API keys, or measuring consumption per application, needs a
+//      gateway that counts by subscription or caller, for example API Management (llm-token-limit
+//      policy).
+// Schedule (Sentinel analytic rule): every 6 hours over the last 24 hours.
+//      Entities: AzureResource = _ResourceId only (Anchor and Members are generic columns).
+// False positives: a corporate egress IP used by many employees of an approved app, or an app
+//      that scales out across many IPs. Exclude them with a watchlist.
+// NOT VERIFIED: not run as written in a workspace. The columns it reads (callerObjectId inside
+//      properties_s, CallerIPAddress) were confirmed on 2026-11-26 by the Q6b run, but the relation
+//      logic and the thresholds were not, and they depend on how many identities and IPs your
+//      legitimate callers use. Same OperationName limit as Q6b.
+// -----------------------------------------------------------------------------
+let InferenceOps = dynamic(["create-response"]);   // Verify: other API routes may use another OperationName
+let MinCallsPerAnchor = 100;                         // Calibrate
+let MinDistinct = 5;                                 // Calibrate
+let Base = AzureDiagnostics
+    | where TimeGenerated > ago(24h)
+    | where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
+    | where OperationName in (InferenceOps)
+    | extend CallerObjectId = tostring(parse_json(properties_s).callerObjectId)
+    | where isnotempty(CallerObjectId)
+    | project _ResourceId, CallerIPAddress, CallerObjectId;
+union
+(
+    // One IP used by many identities
+    Base
+    | summarize Calls = count(), Distinct = dcount(CallerObjectId), Members = make_set(CallerObjectId, 20)
+        by _ResourceId, Anchor = CallerIPAddress
+    | where Calls >= MinCallsPerAnchor and Distinct >= MinDistinct
+    | extend Pattern = "OneIP_ManyIdentities"
+),
+(
+    // One identity calling from many IPs
+    Base
+    | summarize Calls = count(), Distinct = dcount(CallerIPAddress), Members = make_set(CallerIPAddress, 20)
+        by _ResourceId, Anchor = CallerObjectId
+    | where Calls >= MinCallsPerAnchor and Distinct >= MinDistinct
+    | extend Pattern = "OneIdentity_ManyIPs"
+)
+| project _ResourceId, Pattern, Anchor, Calls, Distinct, Members
+| sort by Distinct desc
+
+
+// -----------------------------------------------------------------------------
+// Q6f: Direct Model Extraction, Machine-Regular Call Cadence
+// Use: Detect a caller whose calls arrive at a near-constant rhythm. A loop that sends the next
+//      query as soon as it gets the last answer, or after a fixed sleep, is far more regular than
+//      a person or an app with variable load. The signal needs few calls, not a high rate, so it
+//      can catch a slow campaign that stays under the thresholds of Q6b to Q6d.
+//      Measure: coefficient of variation of the seconds between consecutive calls of one caller
+//      (standard deviation divided by mean). A low value means a regular rhythm.
+//      Thresholds: at least 200 calls in 3 hours and a coefficient of 0.3 or lower (calibrate)
+// Reference: MITRE ATLAS AML.T0040; OWASP LLM Top 10 2026, LLM06 (LLM10:2025 in the 2025 edition)
+// Source: AzureDiagnostics, same prerequisites as Q6b (diagnostic setting, logs can arrive late).
+// Schedule (Sentinel analytic rule): every 1 hour over the last 3 hours, low severity until you
+//      know the rhythm of your legitimate callers. Entities: IP = CallerIPAddress,
+//      AzureResource = _ResourceId.
+// False positives: health probes, schedulers and batch jobs also call at fixed intervals. Exclude
+//      the expected callers with a watchlist.
+// Cost: the query sorts every call in the window. On a busy resource, shorten the window.
+// NOT VERIFIED: not run as written in a workspace. TimeGenerated is documented as the time the
+//      data source created the record; whether the service stamps each call individually or in
+//      batches was not checked. The extraction-001 lab loop slept 1 second between calls, which
+//      should give a coefficient close to zero, but the lab sends 50 calls and the query asks for
+//      200. Same OperationName limit as Q6b.
+// -----------------------------------------------------------------------------
+let InferenceOps = dynamic(["create-response"]);   // Verify: other API routes may use another OperationName
+let MinCalls = 200;                                  // Calibrate
+let MaxGapCV = 0.3;                                  // Calibrate: lower means a more regular rhythm
+AzureDiagnostics
+| where TimeGenerated > ago(3h)
+| where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
+| where OperationName in (InferenceOps)
+| extend CallerObjectId = tostring(parse_json(properties_s).callerObjectId)
+| extend CallerKey = coalesce(CallerObjectId, CallerIPAddress)
+| project TimeGenerated, _ResourceId, CallerKey, CallerIPAddress
+| order by _ResourceId asc, CallerKey asc, TimeGenerated asc
+| extend SameCaller = (CallerKey == prev(CallerKey) and _ResourceId == prev(_ResourceId))
+| extend GapSec = iff(SameCaller, datetime_diff("millisecond", TimeGenerated, prev(TimeGenerated)) / 1000.0, real(null))
+| summarize
+    Calls = count(),
+    MeanGapSec = avg(GapSec),
+    StdevGapSec = stdev(GapSec),
+    AnyIP = take_any(CallerIPAddress)
+    by _ResourceId, CallerKey
+| extend GapCV = StdevGapSec / MeanGapSec
+| where Calls >= MinCalls and GapCV <= MaxGapCV
+| extend CallerIPAddress = AnyIP
+| project _ResourceId, CallerKey, CallerIPAddress, Calls, MeanGapSec = round(MeanGapSec, 2), StdevGapSec = round(StdevGapSec, 2), GapCV = round(GapCV, 3)
+| sort by GapCV asc
 
 
 // -----------------------------------------------------------------------------
