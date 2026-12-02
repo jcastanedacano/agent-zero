@@ -379,9 +379,15 @@ AzureDiagnostics
 //      Entities: AzureResource = _ResourceId only (Anchor and Members are generic columns).
 // False positives: a corporate egress IP used by many employees of an approved app, or an app
 //      that scales out across many IPs. Exclude them with a watchlist.
-// NOT VERIFIED: not run as written in a workspace. The columns it reads (callerObjectId inside
-//      properties_s, CallerIPAddress) were confirmed on 2026-11-26 by the Q6b run, but the relation
-//      logic and the thresholds were not, and they depend on how many identities and IPs your
+// Validated on 2026-12-02 on the Sentinel workspace of the validation tenant: it ran without errors and
+//      returned no rows with the thresholds as written (no create-response call in the last 24 hours).
+//      With the window widened to 90 days and the thresholds lowered (40 calls, 1 distinct) it returned the
+//      2 rows of the extraction-001 lab call made with an Entra token (49 calls, one identity from one IP).
+//      The 50 calls of the same lab made with a key were not counted, as the Limit above says. With the
+//      thresholds as written, a synthetic case (one IP used by 6 identities, one identity calling from
+//      6 IPs and one normal caller) returned both patterns and not the normal caller.
+// NOT VERIFIED: no real traffic ever came from 5 or more different identities or IPs, so the thresholds
+//      and the false positives are not measured, and they depend on how many identities and IPs your
 //      legitimate callers use. Same OperationName limit as Q6b.
 // -----------------------------------------------------------------------------
 let InferenceOps = dynamic(["create-response"]);   // Verify: other API routes may use another OperationName
@@ -432,15 +438,21 @@ union
 // False positives: health probes, schedulers and batch jobs also call at fixed intervals. Exclude
 //      the expected callers with a watchlist.
 // Cost: the query sorts every call in the window. On a busy resource, shorten the window.
-// NOT VERIFIED: not run as written in a workspace. TimeGenerated is documented as the time the
-//      data source created the record; whether the service stamps each call individually or in
-//      batches was not checked. The extraction-001 lab loop slept 1 second between calls, which
-//      should give a coefficient close to zero, but the lab sends 50 calls and the query asks for
-//      200. Same OperationName limit as Q6b.
+// Validated on 2026-12-02 on the same workspace as Q6b: it ran without errors and returned no rows with the
+//      thresholds as written (no create-response call in the last 3 hours). TimeGenerated is stamped per call:
+//      the 50 calls of the extraction-001 lab have different millisecond timestamps. With the window widened to
+//      90 days and the thresholds lowered it returned the 2 callers of the lab loop, which slept 1 second
+//      between calls: the coefficient was 0.37 for the call made with a key (50 calls, mean gap 1.67 seconds)
+//      and 0.49 for the call made with an Entra token (49 calls, mean gap 1.73 seconds), because the latency
+//      of each response varies. The threshold of 0.3 would not flag that loop and 0.5 would. With the
+//      thresholds as written, a synthetic case (300 calls 5 seconds apart and 300 calls with random gaps)
+//      flagged the regular caller (coefficient 0) and not the variable one (0.96).
+// NOT VERIFIED: the threshold of 200 calls and the coefficient were never tested against legitimate
+//      traffic, so the false positives are not measured. Same OperationName limit as Q6b.
 // -----------------------------------------------------------------------------
 let InferenceOps = dynamic(["create-response"]);   // Verify: other API routes may use another OperationName
 let MinCalls = 200;                                  // Calibrate
-let MaxGapCV = 0.3;                                  // Calibrate: lower means a more regular rhythm
+let MaxGapCV = 0.3;                                  // Calibrate: the lab loop gave 0.37 to 0.49; lower means a more regular rhythm
 AzureDiagnostics
 | where TimeGenerated > ago(3h)
 | where ResourceProvider == "MICROSOFT.COGNITIVESERVICES"
