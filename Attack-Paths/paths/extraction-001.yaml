@@ -105,16 +105,19 @@ recommendation: |-
 
   The throttling seen in the lab came from the deployment quota (HTTP 429), not from a per-caller limit. Per-caller limits were not verified.
 
-  Detection: the signal is in the resource's diagnostic logs (AzureDiagnostics, operation create-response), not in CloudAppEvents. The Agentic AI Volume Spike Anomaly rule groups by AgentId, which a direct call does not carry, so it will not see this traffic. P03-Q6 reads agent ActionTypes in CloudAppEvents: it is the fixed-threshold variant (>500 queries/hour) for agent-mediated volume. P03-Q6b, Q6c and Q6d read the diagnostic logs for direct calls (burst, low and slow, distributed across callers). They are partly validated: all three ran on the validation workspace on 2026-11-26 and returned no rows with their thresholds as written, and their logic was confirmed on the traffic of this lab with lowered thresholds; the thresholds were never reached by real traffic and only the create-response operation is read.
+  Detection: the signal is in the resource's diagnostic logs (AzureDiagnostics, operation create-response), not in CloudAppEvents. The Agentic AI Volume Spike Anomaly rule groups by AgentId, which a direct call does not carry, so it will not see this traffic. P03-Q6 reads agent ActionTypes in CloudAppEvents: it is the fixed-threshold variant (>500 queries/hour) for agent-mediated volume. P03-Q6b to Q6f read the diagnostic logs for direct calls (burst, low and slow, distributed across callers, identities and IPs related, call cadence). Q6b, Q6c and Q6d are partly validated: they ran on the validation workspace on 2026-11-26 and returned no rows with their thresholds as written, and their logic was confirmed on the traffic of this lab with lowered thresholds; the thresholds were never reached by real traffic and only the create-response operation is read. Q6e and Q6f are NOT VERIFIED: neither was run as written in a workspace.
 detection:
   library:
     - P03-Q6
     - P03-Q6b
     - P03-Q6c
     - P03-Q6d
+    - P03-Q6e
+    - P03-Q6f
   gaps:
     - P03-Q6b, Q6c and Q6d read the resource's diagnostic logs (AzureDiagnostics) and are partly validated. They ran on the validation workspace on 2026-11-26 and returned no rows with their thresholds as written (no recent create-response traffic); with the window widened and the thresholds lowered they returned the rows of this lab, with CallerKey filled by the object id for token calls and by the IP for key calls. The thresholds (500 per hour, 100 per hour for 12 hours, 10 callers) were never reached by real traffic and are starting points to calibrate against legitimate traffic.
-    - Q6d only counts distinct callers (identities or IPs) against one deployment. It does not link different accounts that belong to the same operator, which is how a distributed campaign works, so it is a first approximation and not a full answer to that case.
+    - Q6e and Q6f are NOT VERIFIED. Neither was run as written in a workspace, and their thresholds (5 distinct counterparts, 200 calls with a gap coefficient of 0.3) are starting points to calibrate against legitimate traffic. Q6f also depends on TimeGenerated being stamped per call by the service, which was not checked, and fixed-interval legitimate callers (health probes, schedulers) look the same as a loop, so it needs a watchlist and a low severity at first.
+    - Q6d only counts distinct callers (identities or IPs) against one deployment. Q6e relates identities and IPs, but only for calls that carry an identity (an Entra token): the lab log showed only the caller IP for a key, so key calls are dropped from Q6e. Linking API keys, or measuring consumption per application, needs a gateway that counts by subscription or caller, for example API Management. Neither query proves that two accounts belong to the same operator, which is how a distributed campaign works, so together they approximate that case and are not a full answer to it.
     - Only the create-response operation is covered. On the validation workspace, chat completions are logged as chatcompletions_create (with caller IP) and a create_response with an underscore appears without caller IP; this path does not read them.
 frameworks:
   atlas:
@@ -201,6 +204,8 @@ lab:
         - P03-Q6b
         - P03-Q6c
         - P03-Q6d
+        - P03-Q6e
+        - P03-Q6f
       events:
         - source: AzureDiagnostics
           operation: create-response volume above threshold, by caller IP, within a window
