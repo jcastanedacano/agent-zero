@@ -26,8 +26,8 @@ Published 9 December 2025 by the OWASP GenAI Security Project (100+ contributors
 
 | OWASP Category | Old shorthand | This Framework | Primary Pillar |
 |----------------|---------------|-----------------|-----------------|
-| LLM06 — Unbounded Consumption | (was "AG06 — Model Extraction") | KQL P03-Q6 endpoint query anomaly; Foundry per-identity rate limiting | 03 Secure |
-| LLM02 — Sensitive Information Disclosure | (was "AG07 — Membership Inference") | KQL P03-Q7/Q8 (query-pattern + model inversion detection); Foundry RBAC; no fine-tuning on raw PII | 04 Protect |
+| LLM06:2026 — Unbounded Consumption | (was "AG06 — Model Extraction") | KQL P03-Q6 endpoint query anomaly; Foundry per-identity rate limiting | 03 Secure |
+| LLM02:2026 — Sensitive Information Disclosure | (was "AG07 — Membership Inference") | KQL P03-Q7/Q8 (query-pattern + model inversion detection); Foundry RBAC; no fine-tuning on raw PII | 04 Protect |
 
 **One category ("AG09 — Shadow AI / Ungoverned Agents") had no OWASP Top 10 equivalent at all**, in either list — it's a governance/inventory gap, not a runtime vulnerability class. It stays covered here via CIS Controls AI Agent Companion Guide, Control 5 (Account Management), and the Discover pillar (Module 01, KQL P01), without an OWASP tag.
 

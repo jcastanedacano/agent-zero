@@ -81,7 +81,7 @@ frameworks:
   atlas:
     - AML.T0054
   owasp:
-    - LLM01
+    - LLM01:2026
 validation:
   status: not-verified
   date: 2026-10-22

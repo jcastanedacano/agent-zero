@@ -123,7 +123,7 @@ frameworks:
   atlas:
     - AML.T0040
   owasp:
-    - LLM06
+    - LLM06:2026
 validation:
   status: observed-in-lab
   date: 2026-10-21
