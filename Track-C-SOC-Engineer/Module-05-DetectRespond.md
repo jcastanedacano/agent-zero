@@ -211,6 +211,30 @@ CloudAppEvents
 
 ---
 
+### Step 2b: Optional, direct calls to the model endpoint
+
+The volume rule of Step 2 reads `CloudAppEvents`, so it only sees calls mediated by agents. A direct call to a Foundry or Azure OpenAI deployment (curl, an SDK, a key or an Entra token) is not an agent run: it appears only in the diagnostic logs of the resource (`AzureDiagnostics`, operation `create-response`). Five queries of `KQL-Library/P03-Access-Anomalies.kql` read that table. Do this step only if a diagnostic setting sends the resource logs to your workspace, and read the header of each query before you enable it.
+
+| Query | What it catches | Schedule | Validation |
+|-------|-----------------|----------|------------|
+| P03-Q6b | One caller with more than 500 calls in an hour | Every 1 hour over the last 3 hours | Partly validated (2026-11-26) |
+| P03-Q6c | Low and slow: at least 100 calls per hour in 12 of the last 24 hours | Every 6 hours over the last 24 hours | Partly validated (2026-11-26) |
+| P03-Q6d | Many callers against one deployment, none above the Q6b ceiling | Every 1 hour over the last 3 hours | Partly validated (2026-11-26) |
+| P03-Q6e | One IP used by 5 or more identities, or one identity calling from 5 or more IPs (only calls made with an Entra token) | Every 6 hours over the last 24 hours | Partly validated (2026-12-02) |
+| P03-Q6f | A caller whose calls arrive at a near-constant rhythm | Every 1 hour over the last 3 hours, low severity at first | Partly validated (2026-12-02) |
+
+1. **Create** → **Scheduled query rule** for each query you want, with the schedule of the table
+2. **Query:** copy the block from the file; do not retype it
+3. **Entity mapping:** IP → `CallerIPAddress` and Azure resource → `_ResourceId` (Q6d and Q6e map only the Azure resource)
+4. Each run re-reads hours that the previous run already saw, so group the alerts into one incident
+5. Put the expected callers (health probes, schedulers, an approved app with a single egress IP) in a watchlist and exclude them
+6. Save and enable
+
+None of the five has been measured against legitimate traffic, so treat their thresholds as starting points. In the lab, the loop of `extraction-001` that sleeps 1 second between calls has a gap coefficient of 0.37 to 0.49, which is above the 0.3 threshold of Q6f.
+
+---
+
+
 ### Step 3 — Build the enforcement Logic App
 
 1. In **Azure Portal** → **Logic Apps** → **Create** → Consumption plan
@@ -326,6 +350,8 @@ Using the [Playbook Template](./Templates/Incident-Response-Playbook-Template.md
 | Agentic AI — Jailbreak Attempt Detected | High | 5 min | CopilotActivity | Enabled |
 | Agentic AI — Volume Spike Anomaly | Medium | 15 min | CloudAppEvents | Enabled |
 | Agentic AI — Sensitive Data Access Off-Hours | High | 15 min | MicrosoftPurviewInformationProtection | Enabled |
+
+If you did the optional Step 2b, add one row per rule you enabled (table `AzureDiagnostics`).
 
 ### Automation Rule
 - Trigger: Alert name contains "Jailbreak"

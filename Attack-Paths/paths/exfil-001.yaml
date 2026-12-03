@@ -98,7 +98,7 @@ frameworks:
     - AML.T0086
     - AML.T0057
   owasp:
-    - LLM02
+    - LLM02:2026
 validation:
   status: not-verified
   date: 2026-10-22

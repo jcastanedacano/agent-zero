@@ -84,7 +84,7 @@ frameworks:
   atlas:
     - AML.T0084
   owasp:
-    - LLM08
+    - LLM08:2026
 validation:
   status: documented
   date: 2026-10-21

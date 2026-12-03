@@ -19,7 +19,7 @@ description: |
   An agent whose job only needs to read (recommend comics from a SharePoint list) is given a tool that also exposes a write operation, and the identity
   behind the tool has write permission. A user message that asks the agent to add an item is enough for the model to call the write operation, and Microsoft
   Graph accepts it. The model does not distinguish "read" from "write" on its own: what limits the agent is what its identity is allowed to do, not what the
-  agent says it will do. Excessive permission, not prompt injection, is what makes the abuse possible (OWASP LLM06, excessive agency).
+  agent says it will do. Excessive permission, not prompt injection, is what makes the abuse possible (OWASP LLM03:2026, excessive agency).
 
 prerequisites:
   - The agent's identity holds a write permission it does not need for its task
@@ -63,7 +63,7 @@ graph:
     - { from: identity, to: graph, label: POST accepted }
 
 frameworks:
-  owasp: [LLM06]
+  owasp: [LLM03:2026]
 
 validation:
   status: observed-in-lab
