@@ -403,7 +403,7 @@ Areas where contributions are most valuable:
 
 ## License
 
-Apache License 2.0. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) for details. Versions published before this change were released under the MIT License and remain available under it.
+Apache License 2.0. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) for details.
 
 ---
 
