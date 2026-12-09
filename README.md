@@ -2,7 +2,7 @@
 
 **Practical security workshops for AI agents on the Microsoft stack.**
 
-[![License](https://img.shields.io/badge/License-MIT-blue)](./LICENSE)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue)](./LICENSE)
 [![Modules](https://img.shields.io/badge/Modules-18-0078D4)](#choose-your-track)
 [![KQL Library](https://img.shields.io/badge/KQL_Library-43_queries-5E2750)](./KQL-Library/README.md)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-30-2D7D9A)](./skills/)
@@ -403,7 +403,7 @@ Areas where contributions are most valuable:
 
 ## License
 
-MIT License. See [LICENSE](./LICENSE) for details.
+Apache License 2.0. See [LICENSE](./LICENSE) and [NOTICE](./NOTICE) for details. Versions published before this change were released under the MIT License and remain available under it.
 
 ---
 
