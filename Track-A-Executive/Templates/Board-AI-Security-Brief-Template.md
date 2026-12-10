@@ -52,7 +52,7 @@ AI agents differ from traditional software in three ways that affect board risk 
 
 2. **Accumulated permissions without review:** Agents accumulate OAuth permissions over time. Unlike users (who leave the organization), agents persist indefinitely unless explicitly decommissioned. An agent created 18 months ago may have permissions that no longer reflect current business need.
 
-3. **Regulatory exposure is now quantified:** The EU AI Act imposes fines of up to €30M or 6% of global annual turnover for high-risk AI non-compliance. ISO 42001 certification is becoming a customer and partner requirement. The risk is no longer hypothetical.
+3. **Regulatory exposure is now quantified:** The EU AI Act imposes fines of up to €15M or 3% of global annual turnover for non-compliance with the obligations of high-risk AI systems (up to €35M or 7% for prohibited practices). ISO 42001 certification is becoming a customer and partner requirement. The risk is no longer hypothetical.
 
 ### AI adoption in our organization
 
@@ -107,7 +107,7 @@ AI agents differ from traditional software in three ways that affect board risk 
 | [Agent name] | Limited / High / Minimal | ☐ Compliant ☐ Gap | |
 | [Agent name] | Limited / High / Minimal | ☐ Compliant ☐ Gap | |
 
-**Next deadline:** EU AI Act prohibited uses enforcement began February 2025. High-risk system obligations apply from August 2026.
+**Next deadline:** EU AI Act prohibited uses enforcement began February 2025. High-risk system obligations apply from December 2, 2027 for Annex III systems and from August 2, 2028 for systems covered by Annex I (Regulation (EU) 2026/1744, in force since July 27, 2026).
 
 ### NIST AI RMF
 
@@ -169,4 +169,4 @@ Certification status: ☐ Pursuing ☐ Not applicable ☐ Certified (expires: [D
 - **Lead with business risk, not technology.** "An agent accessed 847 files containing personal data without a DLP policy" lands better than "we have a Purview DLP gap."
 - **Tie every risk to a decision.** If you cannot tie a risk to a board decision, it belongs in an operational report, not a board brief.
 - **Use the three-number rule:** Lead with the number of agents, the number at risk, and the number of incidents. Everything else is supporting evidence.
-- **Regulatory fines are a board-level number.** €30M or 6% of global revenue gets attention. Use it once, contextually, not as an alarm.
+- **Regulatory fines are a board-level number.** €15M or 3% of global revenue (€35M or 7% for prohibited practices) gets attention. Use it once, contextually, not as an alarm.

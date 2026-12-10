@@ -54,7 +54,7 @@ Los agentes de IA se diferencian del software tradicional en tres aspectos que a
 
 2. **Permisos acumulados sin revisión:** los agentes acumulan permisos de OAuth con el tiempo. A diferencia de los usuarios, que dejan la organización, los agentes persisten indefinidamente salvo que se den de baja de forma explícita. Un agente creado hace 18 meses puede tener permisos que ya no reflejan la necesidad actual del negocio.
 
-3. **La exposición regulatoria ya está cuantificada:** la EU AI Act impone multas de hasta 30 M€ o el 6 % de la facturación anual global por incumplimiento en IA de alto riesgo. La certificación ISO 42001 se está convirtiendo en un requisito de clientes y socios. El riesgo ya no es hipotético.
+3. **La exposición regulatoria ya está cuantificada:** la EU AI Act impone multas de hasta 15 M€ o el 3 % de la facturación anual global por incumplir las obligaciones de los sistemas de IA de alto riesgo (hasta 35 M€ o el 7 % por prácticas prohibidas). La certificación ISO 42001 se está convirtiendo en un requisito de clientes y socios. El riesgo ya no es hipotético.
 
 ### Adopción de IA en nuestra organización
 
@@ -109,7 +109,7 @@ Los agentes de IA se diferencian del software tradicional en tres aspectos que a
 | [Nombre del agente] | Limitado / Alto / Mínimo | ☐ Cumple ☐ Brecha | |
 | [Nombre del agente] | Limitado / Alto / Mínimo | ☐ Cumple ☐ Brecha | |
 
-**Próximo plazo:** la aplicación de los usos prohibidos de la EU AI Act comenzó en febrero de 2025. Las obligaciones de los sistemas de alto riesgo se aplican desde agosto de 2026.
+**Próximo plazo:** la aplicación de los usos prohibidos de la EU AI Act comenzó en febrero de 2025. Las obligaciones de los sistemas de alto riesgo se aplican desde el 2 de diciembre de 2027 para los sistemas del anexo III y desde el 2 de agosto de 2028 para los cubiertos por el anexo I (Reglamento (UE) 2026/1744, en vigor desde el 27 de julio de 2026).
 
 ### NIST AI RMF
 
@@ -171,4 +171,4 @@ Estado de la certificación: ☐ En curso ☐ No aplica ☐ Certificada (caduca:
 - **Empiece por el riesgo de negocio, no por la tecnología.** «Un agente accedió a 847 archivos con datos personales sin una política de DLP» llega más que «tenemos una brecha de DLP en Purview».
 - **Vincule cada riesgo con una decisión.** Si no puede vincular un riesgo con una decisión del consejo, pertenece a un informe operativo, no a un informe para el consejo.
 - **Use la regla de los tres números:** empiece por el número de agentes, el número en riesgo y el número de incidentes. Todo lo demás es evidencia de apoyo.
-- **Las multas regulatorias son una cifra de nivel de consejo.** 30 M€ o el 6 % de la facturación global llama la atención. Úsela una vez, en contexto, y no como alarma.
+- **Las multas regulatorias son una cifra de nivel de consejo.** 15 M€ o el 3 % de la facturación global (35 M€ o el 7 % por prácticas prohibidas) llama la atención. Úsela una vez, en contexto, y no como alarma.
