@@ -30,7 +30,7 @@ graph:
     - { from: renovacion, to: accion, label: Role stays usable across renewed windows }
 
 prerequisites:
-  - The agent's service principal already holds a time-bound Active PIM assignment to a privileged role (not an eligible assignment, which service principals cannot hold)
+  - The agent's service principal already holds a time-bound Active PIM assignment to a privileged role (not an eligible assignment, which a service principal that is not an agent identity cannot hold)
   - Either no approval is configured for the extend/renew request, or the attacker (or a compromised approver flow) can supply one
 
 limitations: |
@@ -46,6 +46,11 @@ limitations: |
   Privileged Role Administrator, the actor already holds the role that both approves self-service requests and can perform an unapproved admin-initiated extension
   directly — the approval step is circular against the specific threat actor this path describes, not a control that stops them. This was found while researching a
   hardened-variant comparison for this path's lab; one was not added here because the premise needs resolving first, not assumed.
+
+  Agents and agent identities are different from other service principals: Microsoft Learn now lists eligible assignments for them (Azure resource roles and
+  PIM for app roles, both in preview and both needing a Microsoft 365 E7 license plan), while PIM for Microsoft Entra roles does not support agents or agent
+  identities. This path's lab uses a Microsoft Entra directory role with a plain service principal, so it is unaffected, but an agent identity that holds an
+  Azure resource role can be made eligible and does not need the time-bound Active pattern described here.
 
 recommendation: |
   For a service principal, use PIM's time-bound Active assignment (not an eligible one, which service principals cannot activate), with the shortest window the
@@ -81,9 +86,9 @@ lab:
   title: A window that keeps renewing isn't temporary
   objective: Create a time-bound Active PIM assignment for a demo service principal, extend it before it expires, and check which signals actually show the renewal pattern versus which only claim to.
   estimatedMinutes: 20
-  costEstimate: "None beyond the tenant's existing Entra ID P2 / Workload ID Premium licensing already required for PIM. Not measured otherwise."
+  costEstimate: "None beyond the tenant's existing Entra ID P2 or Entra ID Governance licensing already required for PIM. Not measured otherwise."
   licenses:
-    - A demo tenant with Microsoft Entra Workload ID Premium (required for PIM time-bound assignments on service principals)
+    - A demo tenant with Microsoft Entra ID P2 or Microsoft Entra ID Governance (the PIM license; Learn lists Workload ID Premium only for access reviews of service principals)
     - A demo service principal to receive the time-bound assignment
     - Privileged Role Administrator (for Entra roles) or role-assignment-write access at the target scope (for Azure resource roles), to create and later extend the assignment
   safety:
@@ -103,7 +108,7 @@ lab:
         helpful: []
   flow:
     setup:
-      - "Pick a low-privilege, non-destructive Microsoft Entra directory role for the exercise (for example Directory Readers), not an Azure RBAC role: the detection steps below query AuditLogs, which carries Entra directory-role PIM events, not Azure resource-role ones. Confirm the tenant has Workload ID Premium licensing available for PIM on service principals."
+      - "Pick a low-privilege, non-destructive Microsoft Entra directory role for the exercise (for example Directory Readers), not an Azure RBAC role: the detection steps below query AuditLogs, which carries Entra directory-role PIM events, not Azure resource-role ones. Confirm the tenant has Microsoft Entra ID P2 or Entra ID Governance licensing for PIM."
     attack:
       - step: Create a time-bound Active PIM assignment for the demo service principal with a short window (for example 1 hour), directly — no eligible assignment or activation step, since neither is available to a service principal.
         evidence: The assignment appears as Active with a defined end date; the service principal can use the role immediately, with no activation request involved.

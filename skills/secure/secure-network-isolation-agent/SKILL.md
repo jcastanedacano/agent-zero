@@ -89,7 +89,7 @@ changed later (redeploy). Hosted agents need the network injection from the firs
 | Who builds the network | Microsoft (preview CLI group `az cognitiveservices account managed-network`) | You: a subnet delegated to `Microsoft.App/environments` |
 | Egress control | `allow_only_approved_outbound` with service tag, private endpoint and FQDN rules (ports 80 and 443). FQDN rules create a managed Azure Firewall that you cannot replace | Your firewall (Azure Firewall, hub and spoke), your routes and your NSGs |
 | Logging of outbound traffic | None yet | VNet flow logs and firewall logs |
-| Limits | Cannot be disabled after it is enabled; the portal cannot create it; limited regions | /24 recommended for production (/27 is the minimum), RFC 1918 ranges only, your own Storage, AI Search and Cosmos DB with private endpoints you create |
+| Limits | Cannot be disabled after it is enabled; the portal cannot create it; limited regions | /24 recommended for production (/27 is the minimum), RFC 1918 ranges (Learn disagrees on RFC 6598, see Option B), your own Storage, AI Search and Cosmos DB with private endpoints you create |
 
 Because the managed network has no outbound logging yet, choose BYO when you need to prove what left the agent.
 
@@ -202,8 +202,8 @@ FQDN rules for the rest (for example `*.identity.azure.net`, `login.microsoftonl
 `managed-network outbound-rule list`, then run a basic agent. Once the mode is `allow_only_approved_outbound` it cannot go back to `allow_internet_outbound`.
 
 **Option B, your own virtual network.** Use the Bicep sample `15-private-network-standard-agent-setup` (or the Terraform one) in `foundry-samples`, or the Network tab of the portal
-(Virtual network injection). The subnet must be delegated to `Microsoft.App/environments`. Learn recommends /24 for production, RFC 1918 ranges only (no CGNAT) and keeping use under 80% of the
-subnet. The private endpoints to AI Search, Storage and Cosmos DB are not created for you.
+(Virtual network injection). The subnet must be delegated to `Microsoft.App/environments`. Learn recommends /24 for production, RFC 1918 ranges and keeping use under 80% of the
+subnet. Learn disagrees on CGNAT: the deep dive says RFC 6598 (100.64.0.0/10) is not supported, while the networking options page and the setup how-to also allow it, except 100.100.0.0/17, 100.100.192.0/19 and 100.100.224.0/19. Stay on RFC 1918 and every page agrees. The private endpoints to AI Search, Storage and Cosmos DB are not created for you.
 
 Egress control for option B belongs on a firewall (Azure Firewall, usually hub and spoke) with FQDN rules for the agent subnet. Do not use an NSG rule that allows the `AzureCloud` service tag
 as the exception: a service tag covers every Azure customer and cannot be scoped to a tenant, a subscription or a resource, so it is not an exfiltration boundary. The destinations the Agent

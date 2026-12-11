@@ -18,10 +18,11 @@ that holds anything you cannot afford to have escalated into.
   write when the role being granted is Owner, User Access Administrator or Role Based Access Control Administrator
   itself — and `lab-rbac001-hardened-cli-<suffix>`, its own container with that identity attached. The condition is
   Microsoft's own documented pattern for constraining delegation; see
-  [Example: Constrain role assignments to specific role definitions](https://learn.microsoft.com/azure/role-based-access-control/conditions-role-assignments-methods#example-constrain-role-assignments-to-specific-role-definitions-and-roles).
+  [Example: Allow most roles, but don't allow others to assign roles](https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-examples#example-allow-most-roles-but-dont-allow-others-to-assign-roles).
   It uses `ForAnyOfAllValues:GuidNotEquals`, not `ForAnyOfAnyValues` — the single role being requested must be
   not-equal to *every* blocked role ID for the write to be allowed, so it is blocked the moment it matches *any one*
-  of them.
+  of them. Learn's example adds a second condition for the delete action; this lab constrains only the write, so the hardened
+  identity can still delete role assignments in its scope.
 
 Both containers idle (`sleep infinity`) until you exec into them. Nothing here performs the escalation itself. The
 guided steps that do, with the evidence to expect, are in `rbac-001.yaml`'s `lab.flow.attack`.

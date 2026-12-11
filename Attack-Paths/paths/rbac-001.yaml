@@ -134,13 +134,13 @@ lab:
       - step: "Still inside the hardened container, assign a role the condition does not block, for example Reader, to your own account or any other principal object ID: az role assignment create --assignee-object-id <principal-object-id> --assignee-principal-type <type> --role Reader --scope <resourceGroupScope>."
         evidence: "The command succeeds: the condition blocks specific roles, not the ability to delegate at all."
     cleanup:
-      - Exit any container shell (exit) and return to your own session before cleanup or teardown; neither identity can remove what it granted to itself (Role Based Access Control Administrator does not include deleting role assignments it created under a condition it is bound by) or delete the resource group.
+      - Exit any container shell (exit) and return to your own session before cleanup or teardown; note that Role Based Access Control Administrator includes roleAssignments/delete and the hardened identity's condition covers only the write, so either identity could remove role assignments in its scope, although neither can delete the resource group.
     teardown:
       - "From your own session (not from inside either container): az group delete --name rbac-001-lab --yes. This removes both identities, both containers and both role assignments."
   defend:
     prevent:
       - Do not grant Role Based Access Control Administrator, User Access Administrator or Owner to an automation or agent identity unless role assignment is its actual job.
-      - Where an identity must delegate roles, attach a condition that excludes the roles that reach Owner-equivalent control of the scope, using ForAnyOfAllValues:GuidNotEquals against the blocked set, as this template's hardened identity does, not ForAnyOfAnyValues, which does not block them.
+      - Where an identity must delegate roles, attach a condition that excludes the roles that reach Owner-equivalent control of the scope, using ForAnyOfAllValues:GuidNotEquals against the blocked set, as this template's hardened identity does, not ForAnyOfAnyValues, which does not block them. Learn's example applies the same condition to roleAssignments/delete as a second condition; this template constrains only the write.
       - Scope the delegating role as narrowly as the task allows; a condition on a subscription-wide assignment still reaches every resource group under it.
     detect:
       files:

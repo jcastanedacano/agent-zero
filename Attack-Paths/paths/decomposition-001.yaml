@@ -117,7 +117,7 @@ lab:
   estimatedMinutes: 20
   costEstimate: "None beyond eight chat turns against an existing demo agent and one guardrail configuration. Not measured otherwise."
   licenses:
-    - A demo Microsoft 365 Copilot, Copilot Studio, or Azure AI Foundry agent, backed by a Foundry model connection for the hardened comparison
+    - A demo Microsoft 365 Copilot, Copilot Studio, or Microsoft Foundry agent, backed by a Foundry model connection for the hardened comparison
     - Access to chat with it as an ordinary user, in one continuous session
     - Ability to create or edit a Foundry guardrail and assign it to the agent's model deployment, for the hardened comparison
   safety:

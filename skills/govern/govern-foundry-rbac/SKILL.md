@@ -93,6 +93,8 @@ Four facts that shape every control below (all from Microsoft Learn):
    `secure-managed-identity-foundry` skill), or the roles in this skill do not bind anyone who holds a key.
 2. Do not assign built-in roles that start with `Cognitive Services` in Foundry scenarios (the exception is Cognitive Services Usages Reader, assigned at subscription scope to see quota),
    and do not use `Azure AI Developer`, which is scoped to Azure Machine Learning workspaces and Foundry hubs.
+   The same Learn page also recommends Cognitive Services Contributor for managed compute deployments, so it contradicts its own note; this skill follows the note and
+   names Cognitive Services Contributor only where Learn's role tables give it a permission (see Who can deploy below).
 3. Role assignments at agent scope only decide who can interact with that agent's endpoints. They grant no control plane permission and do not limit what the agent can use.
 4. Unpublished agents of a project share the project's agent identity; a published agent gets its own identity and needs its own role assignments on the resources it reaches
    (Learn notes that the publishing experience is changing, so confirm which identity your agents use).
