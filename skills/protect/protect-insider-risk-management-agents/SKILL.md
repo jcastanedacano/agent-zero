@@ -27,8 +27,8 @@ effort_hours: 4
 ## Prerequisites
 
 - M365 E5 or Microsoft 365 E5 Insider Risk Management
-- Insider Risk Management role (a standalone role, not included in Compliance Admin by default)
-- Purview Audit enabled with retention configured (minimum 90 days)
+- Insider Risk Management permissions: membership of the Insider Risk Management or Insider Risk Management Admins role group (Admins configure policies and settings; opening alerts and cases needs Insider Risk Management, Analysts or Investigators). A Microsoft Entra Compliance Administrator or Global Administrator can assign these role groups and has the Admins permissions
+- Microsoft 365 audit log turned on (it is on by default; Insider Risk Management reads it for policy insights)
 - Microsoft 365 Copilot or Copilot Studio active in the tenant to generate agent activity signals
 
 ## Flow at a glance
@@ -38,8 +38,8 @@ flowchart TB
     R["Sustained low-volume<br/>exfiltration below Sentinel<br/>alert thresholds"]
     subgraph IRM["Purview Insider Risk Management"]
         direction TB
-        I1["Step 1: enable the AI<br/>activity indicators<br/>(preview on some tenants:<br/>verify availability)"]
-        I2["Step 2: Data leaks by risky<br/>users template, 3 standard<br/>deviations from the user<br/>baseline, 30-day rolling"]
+        I1["Step 1: enable the generative<br/>AI apps indicators<br/>(Copilot experiences,<br/>Enterprise AI apps,<br/>Other AI applications)"]
+        I2["Step 2: Data leaks by risky<br/>users template, indicator<br/>thresholds set per level,<br/>needs a triggering event"]
     end
     subgraph SEN["Microsoft Sentinel"]
         direction TB
@@ -69,18 +69,19 @@ flowchart TB
     class S6 green
 ```
 
-**How to read it.** Read it from the Purview group to the Sentinel group: IRM raises the alert from the AI activity indicators and the baseline, and Sentinel joins those alerts to InvokeAgent activity per user and turns Medium and High alerts into incidents. The point is the division of labor: IRM covers the sustained low-volume vector that fixed Sentinel thresholds miss, and Sentinel supplies the agent context. The Step 3 join has not been exercised with data, because the validation workspace had no InvokeAgent events.
+**How to read it.** Read it from the Purview group to the Sentinel group: IRM raises the alert from the generative AI apps indicators and their thresholds, and Sentinel joins those alerts to InvokeAgent activity per user and turns Medium and High alerts into incidents. The point is the division of labor: IRM covers the sustained low-volume vector that fixed Sentinel thresholds miss, and Sentinel supplies the agent context. The Step 3 join has not been exercised with data, because the validation workspace had no InvokeAgent events.
 
 ## Workflow
 
-### Step 1 — Enable AI activity indicators in IRM
+### Step 1 — Enable the generative AI apps indicators in IRM
 
 1. **Microsoft Purview** → **Insider Risk Management** → **Settings** → **Policy indicators**
-2. In the **AI activity indicators** section, enable:
-   - `Sensitive info types accessed by AI`
-   - `AI interactions with high volume`
-   - `Files accessed by AI without sensitivity label`
-3. Save
+2. Expand **Generative AI apps indicators** and select the ones you need:
+   - **Microsoft Copilot experiences**: Microsoft 365 Copilot data needs no pay-as-you-go billing; Copilot Studio, Security Copilot and Copilot in Fabric do
+   - **Enterprise AI apps**: non-Copilot AI apps connected through Microsoft Entra and Microsoft Purview Data Map connectors (pay-as-you-go billing)
+   - **Other AI applications**: apps your users discover from browser activity (pay-as-you-go billing)
+3. For Microsoft Copilot experiences and Enterprise AI apps, select **Choose apps to monitor** and clear the apps you do not need: it cuts alert noise and billing
+4. Save
 
 ### Step 2 — Create a policy to detect exfiltration via agents
 
@@ -89,9 +90,9 @@ flowchart TB
 1. **Insider Risk Management** → **Policies** → **Create policy**
 2. Select the template: **Data leaks by risky users**
 3. Tune with AI indicators:
-   - Include: the AI activity indicators from Step 1
-   - Detection threshold: 3 standard deviations from the user's baseline
-   - Window: 30-day rolling
+   - Include: the generative AI apps indicators from Step 1
+   - Detection thresholds: set the indicator thresholds per level in the policy workflow. Learn documents no standard-deviation setting; the baseline idea is covered by the risk score booster for activity above the user's usual activity for the day and by cumulative exfiltration detection (the last 30 days against organization or peer norms)
+   - This template only scores a user after a triggering event (an HR connector indicator such as a performance or job level change, or a Communication Compliance integration), so confirm one is configured
 
 ### Step 3 — Correlate IRM signals with agent activity in Sentinel
 
@@ -106,11 +107,12 @@ let IRMAlerts = SecurityAlert
     | where tostring(Entity.Type) == "account"
     | project AlertTime = TimeGenerated, AffectedUserId = tolower(tostring(Entity.AadUserId)), AlertName;
 // ActionType was "AgentInteraction" (not documented); InvokeAgent is the documented value (Microsoft Learn, Agent 365 observability). Not run against live events.
+// InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent, so the invoked agent is counted.
 let AgentActivity = CloudAppEvents
     | where TimeGenerated > ago(30d)
     | where ActionType == "InvokeAgent"
     | extend AccountObjectId = tolower(AccountObjectId)
-    | summarize AgentCalls = count(), UniqueAgents = dcount(tostring(RawEventData["AgentId"]))
+    | summarize AgentCalls = count(), UniqueAgents = dcount(coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"])))
         by AccountObjectId, bin(TimeGenerated, 1h);
 IRMAlerts
 | join kind=inner (AgentActivity) on $left.AffectedUserId == $right.AccountObjectId
@@ -145,7 +147,7 @@ Use `UserP90` as the alert threshold instead of a fixed threshold.
 
 ## Verification
 
-- [ ] AI activity indicators enabled in IRM Settings
+- [ ] Generative AI apps indicators enabled in IRM Settings
 - [ ] Detection policy created and in Active state
 - [ ] At least one IRM case generated (may require real or synthetic data)
 - [ ] KQL correlation between IRM alerts and agent activity validated
@@ -153,7 +155,7 @@ Use `UserP90` as the alert threshold instead of a fixed threshold.
 
 ## Implementation notes
 
-- IRM requires Purview Audit enabled with a minimum of 90 days retention — configure before enabling IRM
-- The AI activity indicators in IRM are in preview on some tenants — verify availability in IRM Settings
+- IRM requires the Microsoft 365 audit log to be on (it is on by default): confirm it before enabling IRM. IRM also keeps its own audit log for 180 days, and it cannot be turned off
+- Learn marks the Risky Agents policy and the risky browsing indicators as preview; the indicators for non-Microsoft 365 AI data (Copilot Studio, Security Copilot, Copilot in Fabric, Enterprise AI apps, Other AI applications) need pay-as-you-go billing
 - IRM generates sustained-behavior alerts that Sentinel does not detect well (slow exfiltration below volume thresholds) — this is the complement
-- IRM cases are confidential by design — only the Insider Risk Management role can view them, not even Security Admin has access
+- IRM alerts and cases are confidential by design: only the Insider Risk Management, Insider Risk Management Analysts and Insider Risk Management Investigators role groups open them. The Admins role group configures policies and settings but does not open alerts or cases

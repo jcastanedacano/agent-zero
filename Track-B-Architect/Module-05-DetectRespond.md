@@ -32,7 +32,7 @@ By the end of this module, participants will be able to design a detection and r
 
    - **Prompt Shield enablement (per deployment or agent):** In Microsoft Foundry → project → Build → Guardrails → Create guardrail: add controls for the **User prompt attack** and **Document attack** risks (documents and, for agents, tool responses, which is in preview), then assign the guardrail to the model deployment or agent. User prompt attack detection is on by default; document attack detection is off by default and must be turned on. Without an active control, no signal reaches Defender for Cloud. Prompt Shield evaluates the full assembled prompt including injected structural tokens before inference — it catches PT0198 delimiter patterns and PT0197 vocabulary suppression attempts that would evade keyword-matching KQL.
    - **Defender for Cloud — Defender for AI services plan:** In Defender for Cloud → Environment settings → subscription → Defender plans → AI services: enable the plan. This is a paid plan billed per 1,000 API requests to Azure OpenAI / Microsoft Foundry. Without enabling this plan, Prompt Shield detections are not surfaced as security alerts in Defender for Cloud and do not flow into Sentinel.
-   - **Sentinel integration:** Defender for Cloud alerts flow into Microsoft Sentinel via the **Microsoft Defender XDR data connector** (not the legacy Defender for Cloud connector). Once connected, Prompt Shield alerts appear as `SecurityAlert` records with `AlertType == "PromptInjection"` or `"JailbreakAttempt"`, available in the same KQL workspace as the P05 queries.
+   - **Sentinel integration:** Defender for Cloud alerts flow into Microsoft Sentinel via the **Microsoft Defender XDR data connector** (not the legacy Defender for Cloud connector). Once connected, the Prompt Shields jailbreak alerts (Learn describes them as a direct prompt injection technique) appear as `SecurityAlert` records with `AlertType` `AI.Azure_Jailbreak.ContentFiltering.BlockedAttempt` or `AI.Azure_Jailbreak.ContentFiltering.DetectedAttempt`, available in the same KQL workspace as the P05 queries. The `detect-alert-prompt-injection-sentinel` skill filters on them. The only other Defender for Cloud alert Learn lists for injection is `AI.Azure_ASCIISmuggling` (hidden instructions, typical of indirect injection); it lists no alert for a document attack as such.
    - **Scope limitation:** Prompt Shield covers Microsoft Foundry and Azure OpenAI deployments only. Agents using external model APIs (OpenAI direct, Anthropic direct) or self-hosted models (Ollama) are outside Prompt Shield coverage — those require the log-based KQL approach (Q1, Q7, Q9) or equivalent controls from the model provider.
 
    | Detection gap | CrowdStrike technique | Coverage via KQL (P05) | Coverage via Defender for Cloud + Prompt Shield |
@@ -41,7 +41,7 @@ By the end of this module, participants will be able to design a detection and r
    | Safety vocabulary blocking | PT0197 Cognitive Token Suppression | Not covered | Covered — prompt semantic analysis |
    | Fragmented multi-turn payload | PT0200 Payload Decomposition | Q9 session aggregation | Partial — per-prompt only, not session-aware |
    | Dormant trigger instructions | PT0201 Trigger-Activated Rule Addition | Architecture gap (two-pass join) | Partial — detects trigger content at send time |
-   | Indirect injection via trusted data | IM0018 Unwitting User Context Injection | Q7 LPCI (tool responses) | Full — indirect attack mode covers documents |
+   | Indirect injection via trusted data | IM0018 Unwitting User Context Injection | Q7 LPCI (tool responses) | Partial — the Document attack control screens documents before inference, but Learn lists no Defender for Cloud alert for it (only `AI.Azure_ASCIISmuggling` for hidden instructions) |
 
    **Activation checklist for the lab:** (1) Confirm the Microsoft Foundry deployment or agent has a guardrail assigned with the User prompt attack and Document attack controls active; (2) Confirm Defender for Cloud "AI services" plan is active on the subscription; (3) Confirm Sentinel has the Defender XDR connector enabled; (4) Run a test injection phrase in the Foundry Playground and verify the alert appears in Defender for Cloud within 5 minutes.
 
@@ -52,12 +52,12 @@ By the end of this module, participants will be able to design a detection and r
        Q1{"Prompt Shield<br/>enabled?"}
        LOG["Log-based KQL: Q1, Q7, Q9<br/>(after inference), or equivalent<br/>controls from the model provider"]
        G1["No signal reaches<br/>Defender for Cloud"]
-       PS["Prompt Shield evaluates the<br/>full assembled prompt before<br/>inference: user prompts and<br/>indirect attacks"]
+       PS["Prompt Shield evaluates the<br/>full assembled prompt before<br/>inference: user prompt attacks<br/>and document attacks"]
        Q2{"Defender for AI services<br/>plan active?"}
        G2["Detections are not surfaced<br/>as alerts and do not flow<br/>into Sentinel"]
        DFC["Alert in Defender for Cloud<br/>lab check: within 5 minutes<br/>of a test injection phrase"]
        XDR["Microsoft Defender XDR data<br/>connector, not the legacy<br/>Defender for Cloud connector"]
-       SA["Sentinel SecurityAlert<br/>AlertType PromptInjection<br/>or JailbreakAttempt"]
+       SA["Sentinel SecurityAlert<br/>AlertType AI.Azure_Jailbreak.<br/>ContentFiltering.BlockedAttempt<br/>or .DetectedAttempt"]
        AG --> Q1
        EXT --> LOG
        Q1 -- "No" --> G1

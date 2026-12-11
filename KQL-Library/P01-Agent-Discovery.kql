@@ -64,9 +64,14 @@ AgentsInfo
 //       purpose (they still have no agent identity here) but are not called "identity laundering".
 //       Q2 lists registered agents. An AI app that nobody registered, such as a third-party app people use from the
 //       browser, is not in AgentsInfo at all: see Q7.
+// Validated live (Dec 2026, Advanced Hunting): runs without errors against the real AgentsInfo.
+//       AgentsInfo keeps a snapshot per agent per day, so the query first keeps the latest snapshot of each agent
+//       (arg_max). Without it an agent fixed during the window is still listed from an older snapshot: 771 rows for
+//       573 agents without that step, 573 rows with it.
 // -----------------------------------------------------------------------------
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | where isnull(Owners) or array_length(Owners) == 0
     or isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
@@ -156,10 +161,12 @@ OfficeActivity
 // Q5: New Agents Deployed in Last 24 Hours — Alert Candidate
 // Use: Near-real-time detection of new agent registrations
 // Recommended: Schedule as Analytics Rule, frequency 1h, lookback 1d
+// AgentsInfo keeps a snapshot per agent per day: the latest one is kept (arg_max) so one new agent is one row.
 // -----------------------------------------------------------------------------
 AgentsInfo
 | where Timestamp > ago(1d)
 | where CreatedDateTime > ago(1d)
+| summarize arg_max(Timestamp, *) by AgentId
 | extend OwnerDisplay = iff(isnull(Owners) or array_length(Owners) == 0, "UNASSIGNED", tostring(Owners))
 | project
     AgentId,
@@ -185,9 +192,13 @@ AgentsInfo
 // Use: Surface agents whose declared toolset includes external MCP endpoints
 //      or anomalously large tool counts (potential permission sprawl)
 // New AgentsInfo columns: McpServers (dynamic), DeclaredTools (dynamic), InstanceCount
+// Validated live (Dec 2026, Advanced Hunting): runs without errors against the real AgentsInfo.
+// AgentsInfo keeps a snapshot per agent per day: the latest one is kept (arg_max). 71 rows for the one matching
+// agent without that step, 1 row with it.
 // -----------------------------------------------------------------------------
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | extend McpServerCount = iff(isnull(McpServers), 0, array_length(McpServers))
 | extend DeclaredToolCount = iff(isnull(DeclaredTools), 0, array_length(DeclaredTools))
 | where McpServerCount > 0 or DeclaredToolCount > 10

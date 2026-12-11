@@ -629,7 +629,9 @@ CloudAppEvents
 // -----------------------------------------------------------------------------
 // Q9: Risky Agent Identities — Identity Protection Risk Signals for Non-Human Identities
 // Use: Surface agent identities flagged as medium/high risk by Entra ID Protection
-//      Risk can derive from the agent's own anomalous actions or from sponsor account compromise
+//      Risk comes from the agent's own offline detections (autonomous activity) and, with Dynamic agent risk (preview,
+//      Microsoft 365 E7), from exposure, blast radius and runtime alerts. In on-behalf-of flows it counts toward the
+//      user's risk instead.
 //      Feed into CA review and sponsor notification workflow
 // Ref: https://learn.microsoft.com/en-us/entra/id-protection/concept-risky-agents
 // NOT VERIFIED (source does not exist): AuditLogs on the validation workspace has 13 categories and none is

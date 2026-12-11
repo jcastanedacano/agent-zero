@@ -35,7 +35,7 @@ effort_hours: 2
 flowchart TB
     subgraph PORTAL["Purview portal"]
         ACT["Step 1: enable DSPM for AI<br/>needs Copilot or Copilot Studio data"]
-        DASH["Step 2: exposure dashboard (preview)<br/>sensitive data accessed, overshared content,<br/>unlabeled files, users with sensitive data"]
+        DASH["Step 2: exposure dashboard<br/>sensitive data accessed, overshared content,<br/>unlabeled files, users with sensitive data"]
     end
     subgraph SENT["Sentinel workspace"]
         OA["OfficeActivity<br/>FileAccessed, FileDownloaded<br/>agent traffic is a UserAgent guess"]
@@ -161,6 +161,6 @@ AgentsInfo
 ## Implementation notes
 
 - DSPM for AI requires that Copilot or agent interactions have already occurred — it does not generate retroactive data; the first results appear 24-48h after activation
-- The DSPM dashboard is in preview — functionality may vary between tenants depending on rollout phase
+- Learn no longer labels DSPM as preview (the previous versions are DSPM for AI (classic) and DSPM (classic)); only parts of it are, such as Dynamic agent risk on the AI observability page. Start from Setup tasks to see what your tenant has turned on
 - Combine with `discover-inventory-agents-copilot-studio` to correlate data exposure against the agent inventory
 - Prioritize remediating sites with `RiskScore > 70` before enabling retrieval on new agents

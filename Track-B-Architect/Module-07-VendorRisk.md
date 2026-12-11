@@ -204,6 +204,7 @@ Run this query to identify agents with external MCP servers already connected:
 // Query 1: Agent inventory with MCP server connections (from AgentsInfo)
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | where not(isnull(McpServers)) and array_length(McpServers) > 0
 | extend OwnersStr = tostring(Owners)
 | extend OwnerDisplay = iff(OwnersStr == "" or OwnersStr == "[]", "UNASSIGNED", OwnersStr)

@@ -161,6 +161,7 @@ Agents cannot complete interactive MFA, and Learn documents **Block** as the onl
 ```kql
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | where isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
 | extend OwnerDisplay = iff(OwnersStr == "" or OwnersStr == "[]", "UNASSIGNED", OwnersStr)

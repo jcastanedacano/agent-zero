@@ -528,7 +528,8 @@ Add to your [Incident Response Playbook Template](./Templates/Incident-Response-
 // Check if 3+ stages appeared from the same AgentId within 60 minutes
 CloudAppEvents
 | where TimeGenerated > ago(1h)
-| extend AgentId = tostring(RawEventData["AgentId"])
+// InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 | where isnotempty(AgentId)
 | summarize
     ActionTypes = make_set(ActionType),

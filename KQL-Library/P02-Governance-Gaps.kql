@@ -21,9 +21,12 @@
 //      NoEntraIdentity also covers Copilot Studio agents created before May 2026 (an app registration, not an
 //      agent identity) and Agent Builder agents (no identity properties): confirm before calling it laundering.
 // Validated live (Oct 2026, Advanced Hunting): runs without errors against the real AgentsInfo.
+//      Re-run on 2026-12-10 with arg_max added: AgentsInfo keeps a snapshot per agent per day, so the latest one is
+//      kept first. 609 rows for 573 agents without that step, 573 rows with it.
 // -----------------------------------------------------------------------------
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | where isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
 | extend OwnerDisplay = iff(OwnersStr == "" or OwnersStr == "[]", "UNASSIGNED", OwnersStr)

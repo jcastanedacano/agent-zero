@@ -65,7 +65,8 @@ CopilotActivity
 let Baseline = CloudAppEvents
     | where TimeGenerated between (ago(8d) .. ago(1d))
     | where ActionType == "InvokeAgent"
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | summarize HourlyCount = count() by AgentId, bin(TimeGenerated, 1h)
     | summarize
         BaselineAvg = avg(HourlyCount),
@@ -74,7 +75,7 @@ let Baseline = CloudAppEvents
 CloudAppEvents
 | where TimeGenerated > ago(1h)
 | where ActionType == "InvokeAgent"
-| extend AgentId = tostring(RawEventData["AgentId"])
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 | summarize CurrentHourlyCount = count() by AgentId, bin(TimeGenerated, 1h)
 | join kind=inner Baseline on AgentId
 | extend DeviationsAboveBaseline = (CurrentHourlyCount - BaselineAvg) / max_of(BaselineStdDev, 1.0)
@@ -232,13 +233,14 @@ let SessionFirstAction = CloudAppEvents
     | where TimeGenerated > ago(2h)
     | where ActionType == "InvokeAgent"
     | extend SessionId = tostring(RawEventData["SessionId"])
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | summarize SessionStart = min(TimeGenerated) by SessionId, AgentId, AccountDisplayName;
 CloudAppEvents
 | where TimeGenerated > ago(2h)
 | where ActionType in (HighPrivilegeActions)
 | extend SessionId = tostring(RawEventData["SessionId"])
-| extend AgentId = tostring(RawEventData["AgentId"])
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 | extend StepIndex = toint(RawEventData["StepIndex"])
 | where isnotempty(SessionId) and isnotempty(AgentId)
 | join kind=inner SessionFirstAction on SessionId, AgentId, AccountDisplayName
@@ -373,31 +375,32 @@ let EncryptionSignals = dynamic([
     "BulkFileDownload", "FilePermanentlyDeleted", "FileDeleted",
     "BulkFileCopy", "SiteCollectionAdminAdded", "FileRenamed"
 ]);
+// InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
 // Stage 1: identify agent identities with discovery activity
 let AgentsWithDiscovery = CloudAppEvents
     | where TimeGenerated > ago(WindowMinutes * 1m)
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | where isnotempty(AgentId)
     | where ActionType in (DiscoveryActions)
     | summarize DiscoveryCount = count(), DiscoveryStart = min(TimeGenerated) by AgentId, AccountDisplayName;
 // Stage 2: same agent identity with credential access
 let AgentsWithCredAccess = CloudAppEvents
     | where TimeGenerated > ago(WindowMinutes * 1m)
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | where isnotempty(AgentId)
     | where ActionType in (CredentialActions)
     | summarize CredAccessCount = count(), CredAccessTime = min(TimeGenerated) by AgentId;
 // Stage 3: lateral movement
 let AgentsWithLateral = CloudAppEvents
     | where TimeGenerated > ago(WindowMinutes * 1m)
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | where isnotempty(AgentId)
     | where ActionType in (LateralActions)
     | summarize LateralCount = count(), LateralTime = min(TimeGenerated) by AgentId;
 // Stage 4: encryption/destruction signals
 let AgentsWithEncryption = CloudAppEvents
     | where TimeGenerated > ago(WindowMinutes * 1m)
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | where isnotempty(AgentId)
     | where ActionType in (EncryptionSignals)
     | summarize EncryptionCount = count(), EncryptionTime = min(TimeGenerated) by AgentId;
@@ -460,7 +463,8 @@ let PromptScores = CloudAppEvents
     | where Application in ("Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
         and ActionType == "InvokeAgent"
     | extend PromptText = tolower(tostring(RawEventData["UserPrompt"]))
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | extend SessionId = tostring(RawEventData["SessionId"])
     | extend TurnIndex = toint(RawEventData["StepIndex"])
     | extend FragmentScore = toint(

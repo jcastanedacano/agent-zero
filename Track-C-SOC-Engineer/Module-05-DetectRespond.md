@@ -191,13 +191,14 @@ CopilotActivity
 let Baseline = CloudAppEvents
     | where TimeGenerated between (ago(8d) .. ago(1d))
     | where ActionType == "InvokeAgent"
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | summarize HourlyCount = count() by AgentId, bin(TimeGenerated, 1h)
     | summarize BaselineAvg = avg(HourlyCount), BaselineStdDev = stdev(HourlyCount) by AgentId;
 CloudAppEvents
 | where TimeGenerated > ago(1h)
 | where ActionType == "InvokeAgent"
-| extend AgentId = tostring(RawEventData["AgentId"])
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 | summarize CurrentCount = count() by AgentId, bin(TimeGenerated, 1h)
 | join kind=inner Baseline on AgentId
 | extend Deviations = (CurrentCount - BaselineAvg) / max_of(BaselineStdDev, 1.0)

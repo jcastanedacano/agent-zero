@@ -230,7 +230,8 @@ CloudAppEvents
 let AgentBaseline = CloudAppEvents
     | where TimeGenerated between (ago(30d) .. ago(1d))
     | where ActionType == "InvokeAgent"
-    | extend AgentId = tostring(RawEventData["AgentId"])
+    // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.
+    | extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
     | extend ResponseLength = strlen(tostring(RawEventData["AgentResponse"]))
     | extend HasExternalRef = tostring(RawEventData["AgentResponse"]) has_any ("http://", "https://", "click here", "download", "visit")
     | summarize
@@ -240,7 +241,7 @@ let AgentBaseline = CloudAppEvents
 CloudAppEvents
 | where TimeGenerated > ago(1d)
 | where ActionType == "InvokeAgent"
-| extend AgentId = tostring(RawEventData["AgentId"])
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 | extend ResponseLength = strlen(tostring(RawEventData["AgentResponse"]))
 | extend HasExternalRef = tostring(RawEventData["AgentResponse"]) has_any ("http://", "https://", "click here", "download", "visit")
 | summarize
