@@ -175,7 +175,7 @@ CloudAppEvents
 
 // -----------------------------------------------------------------------------
 // Q6: Model Extraction via API — Anomalous Query Volume to AI Endpoints
-// Use: Detect attackers systematically querying Azure AI Foundry or Copilot
+// Use: Detect attackers systematically querying Microsoft Foundry or Copilot
 //      endpoints to reconstruct the model through input/output pairs
 //      Threshold: >500 AI API calls per hour from a single identity (adjust per baseline)
 // Reference: OWASP LLM Top 10 2026, LLM06 — Unbounded Consumption (model
