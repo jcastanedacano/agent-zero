@@ -74,7 +74,7 @@ Complete one section per module during the Track C workshop. Each section maps t
 | | | | Bypassed |
 
 **Current mitigation options:**
-- Restrict who can share agents with the organization in the Microsoft 365 admin center (all users is the default; specific users or groups, or no users). When sharing is restricted, an admin must approve and deploy the agent before others can use it (Microsoft Learn, Agent Builder)
+- Restrict who can share agents with the organization in the Microsoft 365 admin center (all users is the default; specific users or groups, or no users). This limits org-wide sharing only: it adds no approval step and owners can still share directly with named people, so review the registry too (Microsoft Learn, Agent Builder)
 - Detection: no audit operation for sharing an Agent Builder agent is documented, so there is no sharing alert to build. Check the agent in use in `CopilotActivity` (`AgentName`, `AgentId`; not verified on a live tenant) and search the Purview audit log for the maker and the time (see Module 06, Attack 2)
 - Review agent submissions in the Microsoft 365 admin center (Agent Store requests); sharing an agent is not covered by that review
 - Manual review process (document owner and responsible)
@@ -139,11 +139,11 @@ Complete one section per module during the Track C workshop. Each section maps t
 | Field | Value |
 |-------|-------|
 | Policy name | Agentic AI — Sensitive Data in AI Interactions |
-| Workload | AI interactions (Microsoft 365 Copilot and other AI apps) |
-| Rule | Credit card in agent prompt or response |
+| Location | Microsoft Copilot, Copilot Chat, and Copilot Cowork |
+| Rule | Credit card in Copilot prompt |
 | Sensitive info type | Credit Card Number |
-| Action | Block + notify + alert |
-| Status | Test mode / Enforced |
+| Action | Prevent Copilot from processing content (Processing prompts) + notify + alert |
+| Status | Simulation mode / Enforced |
 
 ### SharePoint Label Coverage Audit
 

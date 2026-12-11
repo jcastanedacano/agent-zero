@@ -117,7 +117,7 @@ This document is the primary deliverable of the Track B workshop. Share it with 
 | Question | Answer |
 |----------|--------|
 | Are sensitivity labels applied to SharePoint sites used as agent knowledge sources? | ☐ All ☐ Some ☐ None |
-| Is Purview DLP configured to cover AI interactions? | ☐ Yes / ☐ No |
+| Is Purview DLP configured for Copilot prompts and labeled content? | ☐ Yes / ☐ No |
 | Are information barriers configured for sensitive agent deployments? | ☐ Yes / ☐ No / ☐ Not applicable |
 | Is DSPM for AI monitoring agent-accessed content? | ☐ Yes / ☐ No |
 | Are agent outputs (responses) scanned for sensitive data before delivery? | ☐ Yes / ☐ No |

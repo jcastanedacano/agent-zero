@@ -81,14 +81,14 @@ Content-Type: application/json
 }
 ```
 
-Record the `appId` from the response. A sponsor is required, an owner is optional. The creator becomes owner of the blueprint and of its principal automatically (Learn). The admin center wizard (Entra ID > Agents > Agent blueprints) creates the blueprint and its principal in one step.
+Record both `id` (the blueprint object ID, used in `/applications/{id}` paths such as the credential in Step 2) and `appId` (the client ID, used to create the blueprint principal and the agent identity). A sponsor is required, an owner is optional. Managed fleet creation experiences assign the creator as owner of the blueprint and its principal; for programmatic creation set the owners explicitly, as the request above does (Learn). The admin center wizard (Entra ID > Agents > Agent blueprints) creates the blueprint and its principal in one step.
 
 ### Step 2 — Add a credential to the blueprint
 
 The recommended production credential is a federated identity credential that trusts a managed identity, so no secret is stored:
 
 ```http
-POST https://graph.microsoft.com/v1.0/applications/{blueprint-id}/federatedIdentityCredentials
+POST https://graph.microsoft.com/v1.0/applications/{blueprint-object-id}/federatedIdentityCredentials
 OData-Version: 4.0
 Content-Type: application/json
 
@@ -100,7 +100,7 @@ Content-Type: application/json
 }
 ```
 
-Learn uses the `appId` recorded in Step 1 as the blueprint id here. Client secrets and certificates (`addPassword`, `addKey`) are supported but not recommended for production, and adding one requires the Agent ID Administrator role. If agents built from the blueprint act on behalf of a user, also expose an identifier URI and an OAuth scope on the blueprint (Learn, "Configure identifier URI and scope").
+`{blueprint-object-id}` is the `id` recorded in Step 1, not the `appId` (Learn, create-blueprint: "the blueprint application's object `id`, not its application (client) `appId`"). Client secrets and certificates (`addPassword`, `addKey`) are supported but not recommended for production, and adding one requires the Agent ID Administrator role. If agents built from the blueprint act on behalf of a user, also expose an identifier URI and an OAuth scope on the blueprint (Learn, "Configure identifier URI and scope").
 
 ### Step 3 — Create the blueprint principal
 

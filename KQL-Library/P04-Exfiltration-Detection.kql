@@ -42,7 +42,7 @@ CloudAppEvents
 // -----------------------------------------------------------------------------
 // Q2: Sensitive Data in Agent Prompts — DLP Policy Matches
 // Use: Identify prompts containing sensitive information types (SIT)
-//      Requires Purview DLP policy with AI interactions workload enabled
+//      Requires a Purview DLP policy on the Microsoft Copilot, Copilot Chat, and Copilot Cowork location
 // NOT VERIFIED (no data): the earlier version failed because MicrosoftPurviewInformationProtection has no Activity, UserAgent, SiteUrl, LabelId or PolicyDetails column (checked with getschema on the
 //      validation workspace, Oct 2026): it holds label events (Operation, LabelName, SensitivityLabelId, ObjectId, UserId, Workload). File access
 //      is in OfficeActivity (Operation, OfficeObjectId, Site_Url, UserAgent).

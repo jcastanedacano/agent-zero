@@ -60,7 +60,7 @@ Every domain maps to named, configurable Microsoft controls. Expand a domain to 
 <summary><b>04 — Protect Data</b> · 8 controls</summary>
 
 
-- Purview DLP (AI interactions workload)
+- Purview DLP (Microsoft Copilot, Copilot Chat, and Copilot Cowork location)
 - Insider Risk Management
 - Sensitivity labels
 - SharePoint Advanced Management

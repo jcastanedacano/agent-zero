@@ -79,7 +79,7 @@ flowchart TB
     class OPEN,DET orange
 ```
 
-**How to read it.** Read it as three entry paths. The Copilot Studio publish and the Agent Builder catalog submission both pass through the Requests queue, where an admin approves or rejects. The Agent Builder sharing path does not, unless an admin has restricted who can share, and because no sharing audit operation is documented, the orange box is detected by inventory and not by an alert rule.
+**How to read it.** Read it as three entry paths. The Copilot Studio publish and the Agent Builder catalog submission both pass through the Requests queue, where an admin approves or rejects. The Agent Builder sharing path does not, even when an admin has restricted org-wide sharing (that setting adds no approval step), and because no sharing audit operation is documented, the orange box is detected by inventory and not by an alert rule.
 
 ### Why MFA is not the control for agents
 
@@ -133,7 +133,7 @@ Agents cannot complete interactive MFA, and Learn documents **Block** as the onl
 
 > **Not found in Learn (Oct 2026).** The earlier version of this step enabled "Require admin approval before publishing agents to the organization" under Copilot Studio admin center → Settings → Agent publishing and set approvers. Learn documents the approval as part of publishing to the organization (the request waits in **Requests** for the AI Administrator or Global Administrator roles); it documents no such toggle and no approver list.
 
-**Note the gap:** agents created in **Agent Builder** (M365 Copilot → Copilot → Agent Builder) reach other users by **sharing**, which creates no request. By default every user can share an agent with the whole organization. An admin can restrict who can share (all users by default, specific users or groups, or no users); with sharing restricted, an admin must approve and deploy the agent before others can use it (Microsoft Learn, Agent Builder, Oct 2026). Decide the setting for your tenant and document it.
+**Note the gap:** agents created in **Agent Builder** (M365 Copilot → Copilot → Agent Builder) reach other users by **sharing**, which creates no request. By default every user can share an agent with the whole organization. An admin can restrict who can share it with the whole organization (Microsoft 365 admin center, Agents, Settings, Sharing: all users by default, specific users or groups, or no users). Restricting it adds no approval step and does not stop owners sharing directly with named people; only publishing to the organization catalog needs admin approval (Microsoft Learn, Agent Builder, Dec 2026). Decide the setting for your tenant and document it.
 
 ---
 

@@ -12,7 +12,7 @@ atlas_techniques: [AML.T0057, AML.T0086]
 d3fend_techniques: [D3-CF, D3-FCR]
 nist_ai_rmf: [MEASURE-2.10, MANAGE-1.3]
 nist_csf: [PR.DS-01, PR.DS-10]
-ms_license: [Microsoft Purview, M365 E5 (restriction of files and emails by label)]
+ms_license: [Microsoft Purview, M365 E5 (restriction of files and emails by label, and web search blocking)]
 ms_roles: [Compliance Administrator, DLP Compliance Management]
 effort_hours: 6
 ---
@@ -29,7 +29,7 @@ DLP policies for Copilot are created in the Microsoft Purview portal. Configurat
 
 ## What DLP can do for Copilot (Microsoft Learn)
 
-The policy location is **Microsoft 365 Copilot and Copilot Chat**. It supports these conditions and actions:
+The policy location is **Microsoft Copilot, Copilot Chat, and Copilot Cowork** (this skill called it "Microsoft 365 Copilot and Copilot Chat", the name Learn used in October 2026). It supports these conditions and actions:
 
 | Condition | Action | Effect |
 |---|---|---|
@@ -42,8 +42,9 @@ Limits that change the design:
 - A rule cannot combine the sensitive information type and the sensitivity label conditions: create one rule per condition
 - DLP evaluates prompts and the items Copilot would use. It does not evaluate Copilot's response text, so a rule that "alerts on responses with confidential data" does not exist
 - For files, the policy is evaluated when the file opens in Word, Excel or PowerPoint; calendar invites are not supported; emails are covered from January 1, 2025
-- The restriction of files and emails by label needs a Microsoft 365 E5-class license; DLP for prompts is available to all Copilot users (Purview service description)
-- For agents built in Copilot Studio, Learn documents one capability: when the knowledge source is SharePoint, a DLP policy scoped to the Microsoft 365 Copilot location can
+- The DLP page says the tenant must have an E5 license for the label condition (files and emails) and for the "Performing Web Searches" action. The Purview service description, as read in October 2026, says DLP for prompts is available to all Copilot users, so treat Rule 2 as E5-gated until the two pages agree
+- Changes to a policy can take up to four hours to reach Copilot, and files uploaded directly into a prompt are not scanned
+- For agents built in Copilot Studio, Learn documents one capability: when the knowledge source is SharePoint, a DLP policy scoped to the Microsoft Copilot, Copilot Chat, and Copilot Cowork location can
   stop them from processing content with a chosen sensitivity label. Learn does not document blocking sensitive information types in prompts for Copilot Studio agents
 
 ### Where DLP acts in a Copilot interaction
@@ -51,7 +52,7 @@ Limits that change the design:
 ```mermaid
 flowchart TB
     U["User prompt in Microsoft 365 Copilot<br/>or Copilot Chat"]
-    P["DLP policy for the location<br/>Microsoft 365 Copilot and Copilot Chat"]
+    P["DLP policy for the location<br/>Microsoft Copilot, Copilot Chat, and Copilot Cowork"]
     R1["Rule 1: sensitive information type in the prompt<br/>Action: Processing prompts (preview)"]
     R2["Rule 2: same types, separate rule<br/>Action: Performing Web Searches"]
     R3["Rule 3: sensitivity label on a file or email<br/>Action: Prevent Copilot from processing content"]
@@ -101,7 +102,7 @@ Decide which sensitivity labels (for example Highly Confidential) Copilot must n
 ```
 Microsoft Purview portal → Data loss prevention → Policies → + Create policy
 → Custom → Custom policy
-→ Locations: Microsoft 365 Copilot and Copilot Chat = On
+→ Locations: Microsoft Copilot, Copilot Chat, and Copilot Cowork = On
 ```
 
 **Rule 1 — Block sensitive prompts:**

@@ -131,8 +131,7 @@ Configuration:
 ```
 
 ID Protection for agents flags unfamiliar resource access, sign-in spikes and failed access attempts, among other detections, and they
-are offline detections. It needs the `AgentRiskEvents` diagnostic category exported to the workspace. It requires an Entra ID P2 license during the
-preview, and Learn says it will require a Microsoft Agent 365 license. A risk level only blocks the agent if a Conditional Access policy on Agent risk exists.
+are offline detections. It needs the `AgentRiskEvents` diagnostic category exported to the workspace. It requires Microsoft 365 E7, or a Microsoft Agent 365 license paired with at least Entra ID P2 or Microsoft 365 E5 (Learn, December 2026). A risk level only blocks the agent if a Conditional Access policy on Agent risk exists.
 
 ### Step 6 — Enable UEBA and read its scores for service principals
 

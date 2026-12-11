@@ -30,7 +30,7 @@ effort_hours: 3
 - One of these license plans: Microsoft 365 E7 (includes Agent 365 and Microsoft Entra Suite), or a Microsoft Agent 365 license with at least Microsoft Entra ID P1 or Microsoft 365 E3
 - The Conditional Access Administrator role
 - Agents registered with Entra Agent ID (see `govern-entra-agent-id`)
-- Agent risk comes from ID Protection and is in preview
+- Agent risk comes from ID Protection and is in preview. ID Protection for agents needs Microsoft 365 E7, or a Microsoft Agent 365 license paired with at least Microsoft Entra ID P2 or Microsoft 365 E5 (Learn, December 2026), which is a higher bar than Conditional Access for agents itself. Dynamic agent risk (preview) needs Microsoft 365 E7
 
 Workload ID Premium is a different license: it covers Conditional Access for **workload identities** (classic service principals), not for agent identities. For an agent built as a plain service principal, use `govern-ca-policy-workload-identity`.
 

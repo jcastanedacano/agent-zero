@@ -30,7 +30,7 @@ At the end of this module, you will be able to configure a Purview DLP policy fo
 
 2. **The oversharing multiplier effect:** An ACL error that exposes a site to all users is a manageable risk for humans — someone has to actively search for it. For an agent with retrieval enabled, that same error is amplified to every user who interacts with the agent: exposure becomes passive and automatic. The agent does not discriminate between sensitive and non-sensitive content; it indexes everything it can read.
 
-3. **Applicable Microsoft controls:** Purview DLP configured over "AI interactions" detects sensitive data in prompts and responses — not only in documents and email. Sensitivity labels applied to SharePoint sites constrain what the agent can index. SharePoint Advanced Management audits and remediates oversharing at site and site-collection level. Insider Risk Management detects exfiltration patterns by volume and data type.
+3. **Applicable Microsoft controls:** Purview DLP configured on the "Microsoft Copilot, Copilot Chat, and Copilot Cowork" location detects sensitive data in what users type into Copilot prompts and keeps labeled files and emails out of Copilot's answers, not only in documents and email at rest. It does not evaluate the response text or files uploaded into a prompt. Sensitivity labels applied to SharePoint sites constrain what the agent can index. SharePoint Advanced Management audits and remediates oversharing at site and site-collection level. Insider Risk Management detects exfiltration patterns by volume and data type.
 
 4. **Remediation order as an architectural control:** Enabling retrieval before applying labels and remediating ACLs creates an active exposure window that can last weeks. The correct order is: (1) classify and label every candidate site, (2) audit and remediate ACL errors, (3) enable agent retrieval. Inverting this order is the most common error in agent deployments that touch SharePoint.
 
@@ -88,16 +88,18 @@ Retention in the demo tenant: 90 days by default. In production, plan for 1-year
 1. In **Microsoft Purview** → **Data loss prevention** → **Policies** → **Create policy**
 2. Select template: **Custom** → **Custom policy** → Next
 3. Name: `Agentic AI — Sensitive Data in AI Interactions`
-4. **Locations:** Select **Microsoft 365 Copilot and other AI apps** (AI interactions workload)
+4. **Locations:** Turn on **Microsoft Copilot, Copilot Chat, and Copilot Cowork**. It is only offered in the Custom template, and selecting it turns off every other location for the policy
 5. **Define policy settings:** Create advanced DLP rule
-   - Rule name: `Credit card in agent prompt or response`
+   - Rule name: `Credit card in Copilot prompt`
    - **Conditions:** Content contains → Sensitive info types → **Credit Card Number**
-   - **Actions:** Restrict access → **Block** + **Notify user** + **Generate alert**
+   - **Actions:** Prevent Copilot from processing content → **Processing prompts** (preview) + **Notify user** + **Generate alert**
    - Alert severity: High
-6. Set policy mode: **Test mode with policy tips** (for demo tenant safety)
+6. Set policy mode: **Simulation mode** (for demo tenant safety)
 7. Save and enable
 
 **Verify:** In **DLP Alerts** (Purview → Data loss prevention → Alerts), confirm the policy appears as active.
+
+**Limits to know (Microsoft Learn, December 2026):** the rule evaluates the text typed into the prompt, not Copilot's response and not the contents of files uploaded into the prompt. "Processing prompts" is in preview and is rolling out to tenants. A change to the policy can take up to four hours to reach Copilot. The rules that act on sensitivity labels, and the "Performing Web Searches" action, need an E5 license. The skill [govern-dlp-policy-copilot-prompts](../skills/govern/govern-dlp-policy-copilot-prompts/SKILL.md) has the full list of conditions and actions.
 
 ---
 
@@ -284,10 +286,10 @@ CloudAppEvents
 
 ### DLP Policy Deployed
 - Policy name: Agentic AI — Sensitive Data in AI Interactions
-- Workload: AI interactions
-- Rule: Credit card in agent prompt or response
-- Action: Block + notify + alert
-- Status: Test mode / Enforced
+- Location: Microsoft Copilot, Copilot Chat, and Copilot Cowork
+- Rule: Credit card in Copilot prompt
+- Action: Prevent Copilot from processing content (Processing prompts) + notify + alert
+- Status: Simulation mode / Enforced
 
 ### SharePoint Label Coverage Audit
 | Site URL | Used As Agent Knowledge Source | Sensitivity Label | Gap |

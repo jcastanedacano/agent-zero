@@ -59,7 +59,7 @@ flowchart TD
 | Resource | API Version |
 |---|---|
 | Role Assignments (ARM) | `2022-04-01` |
-| Key Vault (ARM) | `2023-07-01` |
+| Key Vault (ARM) | `2023-07-01` validated; use `2026-02-01` or later, because earlier control plane versions retire on 2027-02-27 |
 | Storage (ARM) | `2023-01-01` |
 | SecurityInsights (Sentinel) | `2022-12-01-preview` |
 

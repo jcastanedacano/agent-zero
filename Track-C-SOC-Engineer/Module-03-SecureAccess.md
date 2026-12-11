@@ -286,7 +286,7 @@ Run `KQL-Library/P03-Access-Anomalies.kql`, Q13. A blueprint declares two lists 
 
 Run `KQL-Library/P03-Access-Anomalies.kql`, Q14. ID Protection for agents evaluates eight offline detection types (Track B Module 02, point 12). Microsoft Learn does not say whether these detections raise an incident or alert in Defender XDR: check in your tenant, and if they do not, a custom rule is the path to the SOC queue.
 
-**Prerequisites:** the Entra diagnostic settings must export the agent risk categories to your Log Analytics workspace (Microsoft Learn, export risk data), and ID Protection for agents requires an Agent 365 license (Learn: "starting soon"; Entra ID P2 during the preview). Detections are retained for 90 days, learning mode suppresses behavioral alerts for agents with little history, and in on-behalf-of flows the risk lands on the user, so an empty result is not proof of safety.
+**Prerequisites:** the Entra diagnostic settings must export the agent risk categories to your Log Analytics workspace (Microsoft Learn, export risk data), and ID Protection for agents requires Microsoft 365 E7, or a Microsoft Agent 365 license paired with at least Entra ID P2 or Microsoft 365 E5 (Learn, December 2026). Detections are retained for 90 days, learning mode suppresses behavioral alerts for agents with little history, and in on-behalf-of flows the risk lands on the user, so an empty result is not proof of safety.
 
 **Expected output:** one row per medium or high risk event in the last hour, with the agent's `AgentsInfo` record when `AgentId` matches `EntraAgentID`. On the validation workspace the tables exist but have no rows, so the query runs and returns nothing; its join was exercised against a table shaped like it.
 

@@ -22,7 +22,7 @@ By the end of this module, participants will be able to design a data protection
 
 2. **Prompt injection over a poisoned corpus:** An attacker with write access to SharePoint documents can embed malicious instructions that the agent executes as if they came from a legitimate user. The agent does not validate the source of instructions — it simply executes them. This vector generates no alerts in standard user activity logs.
 
-3. **Applicable Microsoft controls:** Purview DLP configured on "AI interactions" covers prompts and responses in Microsoft 365 Copilot and other agents — not just documents and emails. Sensitivity labels applied to SharePoint sites restrict the agent's index. SharePoint Advanced Management audits and remediates oversharing at the site and site collection level. Insider Risk Management detects exfiltration patterns by volume and data type.
+3. **Applicable Microsoft controls:** Purview DLP configured on the "Microsoft Copilot, Copilot Chat, and Copilot Cowork" location covers what users type into Copilot prompts and the labeled files and emails Copilot would use, not just documents and emails at rest. It does not evaluate the response text. Sensitivity labels applied to SharePoint sites restrict the agent's index. SharePoint Advanced Management audits and remediates oversharing at the site and site collection level. Insider Risk Management detects exfiltration patterns by volume and data type.
 
 4. **Remediation order as an architectural control:** Enabling retrieval before applying labels and remediating ACLs creates an active exposure window that can last weeks. The correct order is: (1) classify and label all candidate sites, (2) audit and remediate ACL errors, (3) enable agent retrieval. Inverting this order is the most common error in agent deployments that access SharePoint.
 
@@ -72,7 +72,7 @@ By the end of this module, participants will be able to design a data protection
 - **Name:** Data protection architecture for agents in demo tenant
 - **Format:** Individual
 - **Description:**
-  1. In Microsoft Purview compliance portal → Data loss prevention → Policies, create the policy "Agentic AI — Sensitive Data in AI Interactions": workload = AI interactions, rule = Credit Card Number in prompt or response, action = Block + notify + audit
+  1. In Microsoft Purview compliance portal → Data loss prevention → Policies, create the policy "Agentic AI — Sensitive Data in AI Interactions": location = Microsoft Copilot, Copilot Chat, and Copilot Cowork, rule = Credit Card Number in the prompt, action = Prevent Copilot from processing content (Processing prompts, preview) + notify + audit
   2. In SharePoint admin center, use SharePoint Advanced Management to audit oversharing on at least 2 sites in the demo tenant; document which have sensitivity labels applied and which do not
   3. Run the KQL Library queries (P04-Exfiltration-Detection.kql): connector-based exfiltration, unlabeled documents accessed by agents, prompt injection patterns
   4. Design the remediation order for the unlabeled sites identified, justifying the sequence before enabling retrieval

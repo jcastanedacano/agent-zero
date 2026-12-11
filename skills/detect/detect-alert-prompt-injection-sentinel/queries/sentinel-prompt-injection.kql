@@ -64,7 +64,7 @@ SecurityAlert
 
 // ── Query 4: Defender real-time protection events (Advanced Hunting) ────────────────────────────────────────────
 // NOT VERIFIED: run it in the Defender portal (Advanced Hunting). Learn says Defender real-time protection rules record their audit and block
-// events as behaviors in BehaviorInfo, including the Prompt Shields blocks from Foundry and Agent Builder (not yet from Copilot Studio). The
+// events as behaviors in BehaviorInfo, including the Prompt Shields blocks from Foundry, Copilot Studio and Agent Builder (the Defender detection page still says Copilot Studio is not yet supported: confirm it). The
 // validation tenant had no behaviors of this kind and the ActionType values were not seen, so the text filter is a guess: check ActionType and
 // Title in your tenant and adjust it. In the Sentinel workspace this table has a different schema (no Title or Timestamp), which is why this
 // query does not run there.

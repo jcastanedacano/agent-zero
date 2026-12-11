@@ -742,9 +742,10 @@ AuditLogs
 //      happened even when the alert feed goes quiet.
 // Reference: Microsoft Learn, "Protect AI agents in real time using
 //      Microsoft Defender" and "BehaviorInfo (Preview)" table reference.
-// Caveat (Microsoft Learn, Oct 2026): block events from Microsoft Prompt Shields for Foundry and for Microsoft
-//      Copilot Agent Builder are recorded as behaviors; "this isn't yet supported for agents built with Microsoft
-//      Copilot Studio". The DataSources and Categories filters below are not verified: on the validated tenant
+// Caveat (Microsoft Learn, Dec 2026): the real-time protection page says block events from Microsoft Prompt Shields for
+//      Foundry, Copilot Studio and Microsoft Copilot Agent Builder are recorded as behaviors, while the Defender
+//      detection page still says this isn't yet supported for agents built with Microsoft Copilot Studio: confirm it
+//      on your tenant. The DataSources and Categories filters below are not verified: on the validated tenant
 //      BehaviorInfo had 2 rows in 30 days, from "Microsoft Defender XDR", none from agent real-time protection.
 // -----------------------------------------------------------------------------
 BehaviorInfo
@@ -900,8 +901,8 @@ AuditLogs
 // Table: AADAgentRiskEvents (Azure Monitor reference columns: ActivityDateTime, AgentId,
 //      AgentDisplayName, IdentityType, RiskEventType, RiskLevel, RiskState, RiskDetail,
 //      DetectionTimingType). Needs the Entra diagnostic settings to export the agent risk
-//      categories to the workspace (Microsoft Learn, export risk data) and an Agent 365 license
-//      (Learn: "starting soon"; Entra ID P2 during the preview).
+//      categories to the workspace (Microsoft Learn, export risk data). ID Protection for agents is in preview and needs
+//      Microsoft 365 E7, or an Agent 365 license paired with at least Entra ID P2 or Microsoft 365 E5 (Learn, Dec 2026).
 // Limits: detections are offline, kept 90 days, suppressed by learning mode for agents with
 //      little history, and in on-behalf-of flows the risk is attributed to the user, so an
 //      empty result is not proof of safety. The join key (AgentId = AgentsInfo.EntraAgentID)

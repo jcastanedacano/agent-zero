@@ -4,15 +4,16 @@ version: "1.0"
 pillar: govern
 subdomain: ms-entra
 description: >-
-  Implements Privileged Identity Management (PIM) for AI agent managed
-  identities and service principals, eliminating standing privilege and
-  requiring just-in-time activation with audited justification.
+  Implements Privileged Identity Management (PIM) for AI agents: eligible Azure
+  resource roles and app roles for agents and agent identities (preview), time-bound
+  assignments for other service principals, and just-in-time activation with audited
+  justification.
 tags: [govern, entra, pim, privileged-identity, just-in-time, agent-identity]
 atlas_techniques: [AML.T0012]
 d3fend_techniques: [D3-UAP, D3-APA]
 nist_ai_rmf: [GOVERN-2.1, MANAGE-1.3]
 nist_csf: [PR.AA-05]
-ms_license: [Microsoft Entra ID P2, Microsoft Entra Workload ID Premium]
+ms_license: [Microsoft 365 E7 (PIM for agents and agent identities, preview), Microsoft Entra ID P2 or Entra ID Governance (PIM for users and groups)]
 effort_hours: 8
 ---
 
@@ -24,29 +25,33 @@ effort_hours: 8
 
 ## License constraint
 
-PIM for workload identities (service principals) requires **Entra Workload ID Premium**.
-PIM for users and groups: Entra ID P2.
-Verify licensing before starting.
+PIM for users and groups needs Microsoft Entra ID P2 or Microsoft Entra ID Governance.
+Eligible assignments for **agents and agent identities** (Azure resource roles, PIM for groups and PIM for app roles) are in preview and need a Microsoft 365 E7 license plan; for app roles Learn says the licensing requirements have not been announced.
+A service principal that is not an agent identity, and a managed identity, cannot be made eligible: the Azure RBAC page says eligible role assignments are not available for applications, service principals or managed identities because they cannot perform the activation steps.
+PIM for Microsoft Entra roles does not support agents or agent identities at all (PIM overview, December 2026).
+Verify licensing and that the preview is available in the tenant before starting.
 
 ## From permanent role to just-in-time access
 
 ```mermaid
 flowchart TB
     A["Step 1: agent with a permanent role<br/>always active, global scope is the highest risk"]
-    Q{"Which kind of access?"}
-    S1["Steps 2 and 3: Azure RBAC role<br/>set duration, justification and approval<br/>add an Eligible assignment, remove the permanent one"]
-    S2["Step 4: Entra ID role<br/>justification required<br/>permanent eligible assignments off"]
-    S3["Step 4 note: Graph API permission<br/>limited native PIM support<br/>consider revoke and re-consent on demand"]
+    Q{"Which identity, and which access?"}
+    S1["Steps 2 and 3: agent or agent identity, Azure RBAC role<br/>preview, E7<br/>set duration, justification and approval<br/>add an Eligible assignment, remove the permanent one"]
+    S2["Step 3: other service principal or managed identity<br/>no Eligible assignment exists<br/>use a time-bound Active assignment"]
+    S3["Step 4: Entra ID role, or Graph API permission<br/>Entra roles: not supported for agents<br/>app roles: Eligible for agents (preview, E7)"]
     E["Eligible assignment<br/>no standing privilege"]
     R["Activation request: justification, and approval<br/>for Contributor+ roles by the security team group<br/>(MFA for the approving human, not the agent)"]
     W["Role active only during the window<br/>recommended maximum 1 to 4 hours"]
     M["Step 5: Sentinel monitors activations<br/>alert on off-hours activations"]
+    T["Role active only until the end date<br/>remove it when the work ends"]
     A --> Q
-    Q -- "Azure RBAC role" --> S1
-    Q -- "Entra ID role" --> S2
-    Q -- "Graph API permission" --> S3
+    Q -- "Agent, Azure RBAC role" --> S1
+    Q -- "Other service principal" --> S2
+    Q -- "Entra role or app role" --> S3
     S1 --> E
-    S2 --> E
+    S3 --> E
+    S2 --> T
     E --> R
     R --> W
     W -- "Window ends" --> E
@@ -55,13 +60,13 @@ flowchart TB
     classDef purple fill:#5E2750,stroke:#333,color:#fff
     classDef green fill:#107C10,stroke:#333,color:#fff
     classDef orange fill:#FF8C00,stroke:#333,color:#24292f
-    class A,S3 orange
-    class Q,S1,S2,R purple
+    class A orange
+    class Q,S1,S2,S3,R purple
     class E green
-    class W,M blue
+    class W,M,T blue
 ```
 
-**How to read it.** Follow the permanent role down to what replaces it: an eligible assignment that is active only for the activation window. The branch depends on the kind of access, and Graph API permissions are the weak spot because native PIM support is limited. The loop between the eligible state and the active window is what removes standing privilege, and Sentinel watches each activation.
+**How to read it.** Follow the permanent role down to what replaces it: an eligible assignment that is active only for the activation window. The branch depends on the identity first and the access second: agents and agent identities can be eligible for Azure roles and app roles (preview), other service principals can only get a time-bound active assignment, and Entra roles are out for agents. The loop between the eligible state and the active window is what removes standing privilege, and Sentinel watches each activation.
 
 ## Workflow
 
@@ -92,36 +97,40 @@ Entra ID → Privileged Identity Management → Azure resources
 → Settings → Edit
 ```
 
-Recommended configuration for AI agents:
+Recommended configuration for AI agents (these settings apply to eligible assignments, which exist for users, groups, agents and agent identities):
 - **Activation maximum duration**: 1-4 hours (not 8h)
 - **Require justification on activation**: Yes
 - **Require approval**: Yes (for Contributor+ roles)
 - **Approvers**: Security team group
 - **On activation require**: MFA (for the approving human, not the agent)
 
-### Step 3 — Convert the permanent assignment to eligible
+### Step 3 — Convert the permanent assignment to eligible, or to time-bound
+
+For an agent or an agent identity (preview, E7):
 
 ```
 PIM → Azure resources → Assignments → [Role] → Add assignments
 → Assignment type: Eligible (not Active)
-→ Principal: [Agent's Service Principal]
+→ Member: [the agent or agent identity]
 → Duration: No expiration (or 6-12 months with renewal)
 ```
 
-Remove the existing permanent assignment after creating the eligible one.
+Remove the existing permanent assignment after creating the eligible one. Learn also lists "Active-to-eligible assignment conversion (preview)" for Azure resource roles, which converts an existing active assignment in place.
 
-### Step 4 — For Entra ID roles (Graph API permissions)
+For a service principal that is not an agent identity, or a managed identity, an eligible assignment cannot be created. Replace the permanent assignment with an Active one that has an end date, at the narrowest scope the task needs, and remove it when the work ends (the Azure RBAC page lists time-bound assignments as a PIM capability and excludes only eligible ones for these identities).
 
-PIM for Entra roles with service principals:
+### Step 4 — Entra ID roles and Graph API permissions
+
+PIM for Microsoft Entra roles does not support agents or agent identities, so an agent that holds a directory role cannot be made eligible for it. Remove the directory role where the work allows it, or replace it with a narrower Graph application permission.
+
+For Graph application permissions (app roles), PIM for app roles (preview, E7) supports Eligible assignments for agents and agent identities, and only Active assignments for other workload identities:
 ```
-PIM → Entra roles → Settings → [Role]
-→ Enable "Allow permanent eligible assignments" = No
-→ Require justification: Yes
+ID Governance → Privileged Identity Management → App Roles (Preview) → [application]
+→ Roles → [app role] → Add assignments
+→ Assignment type: Eligible
 ```
 
-**Note**: PIM for Graph API app roles (OAuth permissions) has limited support.
-For critical Graph permissions, consider revoke-and-re-consent on demand
-as an alternative to native PIM.
+**Note**: Learn warns that completing a PIM activation of an app role does not necessarily change the application's access right away (see the app role activation considerations), so test the activation before relying on it. For critical Graph permissions, revoke-and-re-consent on demand remains an alternative to native PIM.
 
 ### Step 5 — Monitor activations in Sentinel
 
@@ -131,7 +140,7 @@ as an alternative to native PIM.
 
 ## Verification
 
-- [ ] Agents' permanent roles converted to eligible
+- [ ] Agents' and agent identities' permanent roles converted to eligible; other service principals' permanent roles replaced by time-bound active ones
 - [ ] PIM settings configured (duration, justification, approval)
 - [ ] Original permanent assignment removed
 - [ ] Sentinel alert configured for off-hours activations
@@ -139,6 +148,6 @@ as an alternative to native PIM.
 
 ## Implementation notes
 
-- PIM for workload identities (Workload ID Premium) requires a separate license from Entra ID P2 — verify availability in the tenant before designing the JIT flow
-- Eligible PIM assignments for service principals use the `/roleManagement/directory/roleEligibilityScheduleRequests` endpoint — different from the permanent assignment endpoint
+- Eligible assignments for agents and agent identities are in preview and need a Microsoft 365 E7 license plan — verify availability in the tenant before designing the JIT flow
+- Eligible and time-bound assignments of Azure resource roles are `Microsoft.Authorization/roleEligibilityScheduleRequests` and `roleAssignmentScheduleRequests` (Azure PowerShell `New-AzRoleEligibilityScheduleRequest` and `New-AzRoleAssignmentScheduleRequest`); `/roleManagement/directory/roleEligibilityScheduleRequests` in Microsoft Graph is for Microsoft Entra roles
 - To demo JIT value: show the difference between an agent with a permanent role (always active) vs. an agent with an eligible role (active only during the window)

@@ -251,7 +251,7 @@ Copilot Studio is not isolated by the Foundry controls. Learn documents two netw
 - The Foundry private endpoint group ID is `account`, not `amlworkspace`
 - In the azd hosted-agent preview the deployed agent endpoint URL stays publicly addressable (sessions are isolated by identity); a private agent endpoint is not available there
 - A hosted agent's container registry can sit behind a private endpoint only for projects created after 25 June 2026; older projects need it reachable publicly
-- A /27 delegated subnet supports roughly 20 concurrent sessions; plan the size from the peak and watch for HTTP 5xx from the data proxy or HTTP 429 `subnet_exhausted`, because the portal does
+- The delegated subnet is /27 at the minimum and /24 or larger for production. Learn's planning table counts hosted agent sessions across all the projects of the account: /27 7,500, /26 15,000, /25 30,000, /24 60,000. These are planning estimates, the regional session quota limits real concurrency separately, and prompt agents are not counted. A Foundry resource supports about 250 projects at low traffic and as few as 25 under heavy traffic, because the project networking components also use subnet addresses. Plan from the peak, leave headroom for upgrades, and watch for HTTP 5xx from the data proxy or HTTP 429 `subnet_exhausted`, because the portal does
   not show IP use of a delegated subnet
 - In the validation tenant ARM rejected api-version `2026-05-01` for `accounts/managedNetworks` (`NoRegisteredProviderFound`; it listed `2025-10-01-preview` to `2026-09-15-preview`), although
   Learn's `az rest` examples use it. Prefer the `az cognitiveservices account managed-network` commands or the Bicep template over raw `az rest` for the managed network child resource

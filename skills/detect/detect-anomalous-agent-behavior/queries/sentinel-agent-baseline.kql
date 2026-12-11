@@ -102,7 +102,7 @@ AADServicePrincipalSignInLogs
 // ── Query 5: Agent risk that Entra ID Protection already calculated (platform detection) ────────────────────────
 // NOT VERIFIED: AADAgentRiskEvents exists in the workspace with the columns that Learn documents, but it is empty: the validation tenant does not
 // export those categories (checked in Oct 2026). Requires the Entra diagnostic AgentRiskEvents (and RiskyAgents for the agent state) and that ID
-// Protection for agents is active (Entra ID P2 in preview; Learn says it will start requiring a Microsoft Agent 365 license). The detections are
+// Protection for agents (preview) is active (Microsoft 365 E7, or Agent 365 paired with Entra ID P2 or Microsoft 365 E5, Learn Dec 2026). The detections are
 // offline: unfamiliarResourceAccess, signInSpike, failedAccessAttempt, entraDirectoryReconnaissance, earlyLifeMaliciousActivity,
 // suspiciousCredentialUsage, threatIntelligenceAccount and adminConfirmedAgentCompromised.
 AADAgentRiskEvents

@@ -75,7 +75,7 @@ flowchart TB
 
 | Skill | What it protects | Where the control sits |
 |---|---|---|
-| `govern-dlp-policy-copilot-prompts` (P2) | Sensitive data in Copilot prompts, and labeled files and emails Copilot would use | In Microsoft 365 Copilot and Copilot Chat, before the response |
+| `govern-dlp-policy-copilot-prompts` (P2) | Sensitive data in Copilot prompts, and labeled files and emails Copilot would use | In Microsoft 365 Copilot, Copilot Chat and Cowork, before the response |
 | `protect-data-loss-prevention-agent-outputs` (P4) | Files and content the agent generates | In SharePoint / OneDrive / Exchange, post-generation |
 
 Both skills are complementary — they cover different vectors.
