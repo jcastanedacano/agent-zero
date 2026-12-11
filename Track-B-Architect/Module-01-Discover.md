@@ -18,13 +18,13 @@ By the end of this module, participants will be able to design an agent inventor
 
 **Core content (points the facilitator must cover):**
 
-1. **Discovery topology by agent type:** Copilot Studio and Azure AI Foundry generate telemetry in `AgentsInfo`. Power Automate with AI steps appears in `CloudAppEvents`. Local agents (Claude Code, MCP servers, LLM scripts) generate no cloud signal without an active endpoint connector — this is the structural blind spot that no Purview or Defender control resolves on its own.
+1. **Discovery topology by agent type:** Copilot Studio and Microsoft Foundry generate telemetry in `AgentsInfo`. Power Automate with AI steps appears in `CloudAppEvents`. Local agents (Claude Code, MCP servers, LLM scripts) generate no cloud signal without an active endpoint connector. Defender for Endpoint discovery (generally available on onboarded Windows and macOS devices with a Defender for Endpoint Plan 2 license; Microsoft Learn, Discover local AI agents with Microsoft Defender for Endpoint) lists the agents in its support matrix in the AI agent inventory and in `AgentsInfo`, so the structural blind spot that remains is everything outside it: devices that are not onboarded, agents the matrix does not list (for example custom LLM scripts) and unsupported platforms.
 
    **Closing the local agent blind spot with Intune and Microsoft Defender for Endpoint:** For organizations with managed devices, two controls extend discovery to endpoint-hosted agents. (a) **Microsoft Defender for Endpoint** (MDE) discovers unsanctioned local agents running on managed devices and can apply security baselines that restrict common agent execution paths — if an MDE policy is active, a local LLM script running outside approved paths generates an alert. (b) **Intune** device compliance policies can require that local AI agents run inside **Windows Execution Containers** — Windows-based isolation environments where the agent is assigned a distinct Entra Agent ID and is subject to the same Conditional Access policies as cloud agents. Without Execution Containers, a local agent inherits the device user's identity and is invisible to CA. This is the only mechanism that brings local agents into the same governance perimeter as tenant-registered agents. Reference: [Zero Trust security for AI agents](https://techcommunity.microsoft.com/blog/microsoftmechanicsblog/zero-trust-security-for-ai-agents/4533091) (Microsoft Mechanics, 2026).
 
    ```mermaid
    flowchart TB
-       A1["Copilot Studio and<br/>Azure AI Foundry agents"]
+       A1["Copilot Studio and<br/>Microsoft Foundry agents"]
        A2["Power Automate<br/>with AI steps"]
        A3["Local agents<br/>Claude Code, MCP servers, LLM scripts"]
        S1["Telemetry in the<br/>AgentsInfo table"]
@@ -63,7 +63,7 @@ By the end of this module, participants will be able to design an agent inventor
 
 4. **The cost of an incomplete inventory:** An agent not listed in the inventory does not appear in Conditional Access policies, has no technical owner for escalation, and is not subject to Sentinel analytics rules. The inventory gap is the gap across every subsequent security layer.
 
-5. **PHANTOM-B — the threat modeling lens for every agent the inventory finds:** An inventory answers which agents exist. The immediately following question is what can go wrong with each one, and that is where most teams run out of method. PHANTOM-B (Adam Shostack, 2026) is the STRIDE analog for LLMs, written by STRIDE's own author: an eight-threat mnemonic aimed at whoever **consumes** an LLM rather than whoever trains one, which is exactly the position of an organization deploying Copilot or agents on Azure AI Foundry.
+5. **PHANTOM-B — the threat modeling lens for every agent the inventory finds:** An inventory answers which agents exist. The immediately following question is what can go wrong with each one, and that is where most teams run out of method. PHANTOM-B (Adam Shostack, 2026) is the STRIDE analog for LLMs, written by STRIDE's own author: an eight-threat mnemonic aimed at whoever **consumes** an LLM rather than whoever trains one, which is exactly the position of an organization deploying Copilot or agents on Microsoft Foundry.
 
    | Letter | Threat | Question it triggers about each agent in the inventory |
    |--------|--------|-------------------------------------------------------|

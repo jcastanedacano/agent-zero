@@ -70,7 +70,7 @@ GET https://graph.microsoft.com/v1.0/servicePrincipals/{sp-id}/oauth2PermissionG
 
 An `appRoleId` is a GUID: resolve it against the roles of the resource service principal (`GET /servicePrincipals/{resource-id}?$select=appRoles`).
 
-For an **agent identity**, direct assignments are only part of the picture. It can also inherit from its blueprint:
+For an **agent identity** created from a multi-instance blueprint, direct assignments are only part of the picture. It can also inherit from its blueprint (a single-instance agent identity has no blueprint principal and only direct grants):
 
 ```http
 # Inherited application role assignments of an agent identity (beta)

@@ -2,7 +2,7 @@
 
 **Duration:** 90 minutes  
 **Tables:** `CloudAppEvents`, `AgentsInfo`, `AuditLogs`, `MicrosoftPurviewInformationProtection`  
-**Portals:** Copilot Studio, SharePoint admin center, Azure AI Foundry, Microsoft Sentinel  
+**Portals:** Copilot Studio, SharePoint admin center, Microsoft Foundry, Microsoft Sentinel  
 **Minimum role:** Security Admin (scoped to demo tenant)  
 **Prerequisites:** Modules 01–05 completed. All KQL Library queries deployed as Sentinel analytics rules.
 
@@ -303,7 +303,7 @@ CopilotActivity
 **Expected detection:** P03-Q6 (>500 queries/hour from single identity)
 
 **Steps:**
-1. In Azure AI Foundry demo environment, locate a deployed model endpoint
+1. In Microsoft Foundry demo environment, locate a deployed model endpoint
 2. Open **Azure Cloud Shell** or a local terminal with the Azure CLI authenticated
 3. Run this simulation script (replace `<endpoint>` and `<api-key>`):
 

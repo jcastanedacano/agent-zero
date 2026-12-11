@@ -163,7 +163,7 @@ sequenceDiagram
 
 Consequences that the skills rely on:
 
-- **One blueprint, many identities.** The blueprint holds the credentials, so a compromise of its credentials affects every agent identity under it. Disabling the blueprint principal stops all of them. Blueprint count is a security boundary decision ([`govern-entra-agent-id`](../skills/govern/govern-entra-agent-id/SKILL.md)).
+- **One blueprint, many identities.** The blueprint holds the credentials, so a compromise of its credentials affects every agent identity under it. Disabling the blueprint principal stops all of them. This describes a multi-instance blueprint (the default); a single-instance blueprint (preview) has one agent identity and no blueprint principal. Blueprint count is a security boundary decision ([`govern-entra-agent-id`](../skills/govern/govern-entra-agent-id/SKILL.md)).
 - **Publishing changes the identity.** Unpublished agents of a project share the project's agent identity; a published agent has its own, so its role assignments have to be made again ([`secure-managed-identity-foundry`](../skills/secure/secure-managed-identity-foundry/SKILL.md)).
 - **Containment follows the chain.** Disable the identity or the blueprint to stop authentication; revoke sessions only works on the agent user, not on a service principal ([`detect-respond-playbook-agent-containment`](../skills/detect/detect-respond-playbook-agent-containment/SKILL.md)).
 - **Detection reads the `Agent` column.** The two `agentType` values above are how `detect-agent-identity-abuse` and `detect-anomalous-agent-behavior` tell agent identities apart from ordinary service principals.

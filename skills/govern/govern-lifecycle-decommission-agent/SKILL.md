@@ -146,7 +146,7 @@ Record in the log:
 
 ## Agent ID objects (blueprint, agent identities, agent users)
 
-For agents that use Microsoft Entra Agent ID the objects form a chain: blueprint (an application), blueprint principal (a service principal),
+For agents that use Microsoft Entra Agent ID the objects form a chain: blueprint (an application), blueprint principal (a service principal, absent for a single-instance blueprint),
 agent identity (a service principal) and the agent's user account, paired 1:1 with an agent identity. From Microsoft Learn, *Agent identity deletion*:
 
 - Disable before deleting. Disabling a blueprint principal or its agent identities stops authentication and leaves every object in place.

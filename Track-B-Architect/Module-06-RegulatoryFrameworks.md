@@ -59,7 +59,7 @@ By the end of this module, participants will be able to map Microsoft AI agent d
    | Detection of anomalous ICT activity (DORA Art. 10) | KQL P01–P05 + Sentinel analytics rules + Defender XDR | Track C KQL Library + Module 05 |
    | Resilience testing (DORA Art. 24-25 TLPT) | Track C Module 06 red team exercises (JadePuffer chain simulation) | Track C Module 06 |
 
-   > **Key tool:** Microsoft Purview Compliance Manager has official premium templates for EU AI Act, ISO/IEC 42001:2023, and NIST AI RMF 1.0, applicable to M365 Copilot, Copilot Studio, Security Copilot, Azure AI Foundry, and ChatGPT Enterprise interactions. Use it as the starting point for any formal compliance assessment against these three frameworks.
+   > **Key tool:** Microsoft Purview Compliance Manager has official premium templates for EU AI Act, ISO/IEC 42001:2023, and NIST AI RMF 1.0, applicable to M365 Copilot, Copilot Studio, Security Copilot, Microsoft Foundry, and ChatGPT Enterprise interactions. Use it as the starting point for any formal compliance assessment against these three frameworks.
 
 ---
 
@@ -116,7 +116,7 @@ Read it top to bottom; the first question that matches decides the tier.
 | Article | Obligation | Microsoft control |
 |---------|-----------|------------------|
 | Art. 9 | Risk management system documentation | Gap Assessment Template + ISO 42001 process |
-| Art. 10 | Data governance — training data quality | Azure AI Foundry data lineage |
+| Art. 10 | Data governance — training data quality | Microsoft Foundry data lineage |
 | Art. 11 | Technical documentation | Agent 365 Registry + architecture docs |
 | Art. 12 | Record keeping (logs, audit trail) | Purview Audit (immutable, 1–10 years) |
 | Art. 13 | Transparency — users must know they interact with AI | Copilot Studio disclosure settings |

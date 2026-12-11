@@ -84,6 +84,8 @@ flowchart TB
 
 ### Step 2 — Create a policy to detect exfiltration via agents
 
+> **Risky Agents policy (preview, Microsoft Learn, Dec 2026).** Insider Risk Management already includes an agent-specific **Risky Agents** policy template, and Learn states it is available by default to all organizations with supported licenses. It covers Copilot Studio and Microsoft Foundry agents and detects risky prompts, agents generating sensitive responses, agents accessing sensitive data or SharePoint files, and agents accessing risky websites (the policy templates page also lists agents sharing SharePoint files externally and activity above the agent's usual baseline). Check **Insider Risk Management** → **Policies** → **Agent policy** for it first: Learn describes a custom policy, as below, for when the default does not meet your requirements. Admin units are not supported for agent alerts. References: [Monitoring agents in Insider Risk Management](https://learn.microsoft.com/purview/insider-risk-management-monitoring-agents), [Learn about Insider Risk Management policy templates](https://learn.microsoft.com/purview/insider-risk-management-policy-templates).
+
 1. **Insider Risk Management** → **Policies** → **Create policy**
 2. Select the template: **Data leaks by risky users**
 3. Tune with AI indicators:

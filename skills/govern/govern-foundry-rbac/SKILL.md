@@ -202,7 +202,8 @@ az policy assignment create \
 
 A Deny policy acts on new or updated deployments; one that already exists is reported as non-compliant, not removed. List them with `az cognitiveservices account deployment list --name {account} --resource-group {rg}` and compare. Per-deployment content filtering is the
 `raiPolicyName` of each deployment; two preview built-in policies ("Cognitive Services Agents should only use allowed ...", Audit effect only) check the content filtering of agents. To give an agent less than the whole account,
-use a separate Foundry resource or project, or an AI gateway (API Management) in front of its MCP tools (preview, MCP tools only).
+use a separate Foundry resource or project, or an AI gateway (API Management, APIs > MCP servers) in front of its MCP tools (preview, MCP tools only).
+Foundry does not re-point existing tools to the gateway, so update the endpoint of each MCP tool yourself.
 
 ### Step 5 — Block features people should not use
 

@@ -114,7 +114,7 @@ Every domain maps to named, configurable Microsoft controls. Expand a domain to 
 - Power Platform DLP (block unapproved connectors)
 - Microsoft 365 admin center Agents and Tools (MCP server allow/block)
 - AgentsInfo.McpServers + CloudAppEvents ExecuteToolByGateway (audit)
-- Azure AI Foundry model layer controls (prompt shields, content filters, groundedness detection)
+- Microsoft Foundry model layer controls (prompt shields, content filters, groundedness detection)
 - Open source AI platform hardening (Langflow, Flowise, n8n)
 - Denial-of-Wallet mitigation (APIM rate limiting + Azure Cost Management alerts + input token pre-filter + per-deployment TPM quotas)
 - AI-BOM (machine-readable bill of materials: model version, dataset provenance, fine-tuning lineage, MCP server hashes — maps to EU AI Act Art. 11 and NIST AI RMF MAP-4.1)

@@ -155,7 +155,7 @@ properties: {
 
   "Enabled from selected IP addresses" is the middle setting if a private endpoint is not possible yet. Removing the private endpoint does not make the resource public again.
 - Once public access is off, data-plane calls and deployments (`azd up`, ACR pushes) from outside the network fail: run them from a runner or a jump host inside the virtual network.
-- Trusted services: Foundry Tools, Azure AI Search and Azure Machine Learning can reach a restricted resource through a network rule exception when their managed identity holds a role on it.
+- Trusted services: Foundry Tools, Foundry IQ (Azure AI Search) and Azure Machine Learning can reach a restricted resource through a network rule exception when their managed identity holds a role on it.
 
 ### Step 3 — Outbound from the Agent client
 
@@ -211,8 +211,9 @@ service needs through the firewall are `*.identity.azure.net`, `login.microsofto
 
 What isolation does not cover:
 - Tools that use public endpoints keep using them: Bing grounding, web search and SharePoint grounding. Block them with Azure Policy if the policy forbids them.
-- Not supported in a network-isolated project (per Learn at the time of writing): Fabric Data Agent, Logic Apps, Browser Automation, Computer Use and Image Generation tools, and
+- Not supported in a network-isolated project (per Learn at the time of writing): Fabric Data Agent, Logic Apps, Computer Use and Image Generation tools, and
   outbound injection for Workflow Agents.
+- Browser Automation is supported in a network-isolated project through your VNet subnet in Playwright Workspaces (private website access is in preview there).
 
 ### Step 4 — Copilot Studio
 

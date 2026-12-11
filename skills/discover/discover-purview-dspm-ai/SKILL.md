@@ -67,13 +67,13 @@ flowchart TB
 
 ### Step 1 — Activate DSPM for AI in Purview
 
-1. Go to **Microsoft Purview** → **Data Security Posture Management** → **AI**
+1. Go to **Microsoft Purview** → **Solutions** → **DSPM** (the current version; the previous one is listed separately as **DSPM for AI (classic)**), then **Actions** → **Setup tasks**
 2. Enable AI interaction scanning (requires the tenant to have M365 Copilot or Copilot Studio data)
 3. Wait for initial ingestion (can take up to 24h for tenants with extensive history)
 
 ### Step 2 — Review the exposure dashboard
 
-In the DSPM for AI dashboard, identify:
+In DSPM, use **Discover** → **Apps and agents** (for Agent 365 agents use **AI observability** instead) and **Discover** → **Data risk assessments** to identify:
 
 | Metric | What it indicates |
 |---------|------------|

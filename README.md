@@ -107,7 +107,7 @@ flowchart TD
 | Track | Audience | Format | Output |
 |-------|----------|--------|--------|
 | [**A — Executive**](./Track-A-Executive/README.md) | CISO / CTO / Director | Decision exercises, risk scenarios, roleplay — no lab access required | Risk Posture Map + Board Brief |
-| [**B — Architect**](./Track-B-Architect/README.md) | Security Architect / Consultant | Hands-on labs in M365 E5 demo tenant + Azure AI Foundry | Gap Assessment + 90-day roadmap |
+| [**B — Architect**](./Track-B-Architect/README.md) | Security Architect / Consultant | Hands-on labs in M365 E5 demo tenant + Microsoft Foundry | Gap Assessment + 90-day roadmap |
 | [**C — SOC Engineer**](./Track-C-SOC-Engineer/README.md) | SOC Analyst / Security Engineer | KQL labs, Sentinel analytics rules, Purview, Entra CA, Logic Apps | Agentic incident response playbook |
 
 > **Running a team event?** All three tracks can run in parallel. Share a 30-minute opening keynote on the seven domains, then split into track-specific rooms.
@@ -122,7 +122,7 @@ flowchart TD
 
 ### Track B — M365 E5 demo tenant
 - Microsoft 365 E5 trial or CDX demo tenant
-- **Microsoft Agent 365 onboarded in the tenant**, plus the **Microsoft 365 connector in Defender** (components *Microsoft Entra ID Management events* and *Microsoft 365 activities*): Defender's AI agent inventory (`AgentsInfo`), posture risk and threat detection depend on them (Modules 01–02). Agent 365 is included with Microsoft 365 E7 and is an add-on for E5, A5 and Business Premium. The registry inventory and basic governance actions come with Microsoft 365 Enterprise plans; policy templates, observability, tool access control (including MCP servers), the registry Graph API and access packages need E7 or Agent 365 ([service description](https://learn.microsoft.com/office365/servicedescriptions/microsoft-agent-365/microsoft-agent-365)). Setup: Defender portal → Settings → Security for AI → Get started. Allow 2–4 hours for data to appear (lab guidance, not re-verified in Oct 2026).
+- **Microsoft Agent 365 onboarded in the tenant**, plus the **Microsoft 365 connector in Defender** (components *Microsoft Entra ID Management events* and *Microsoft 365 activities*): Defender's AI agent inventory (`AgentsInfo`), posture risk and threat detection depend on them (Modules 01–02). Agent 365 is included with Microsoft 365 E7 and is an add-on for E5, A5 and Business Premium. The registry inventory, basic governance actions and tool access control for Copilot and Microsoft platform agents (plugins, skills, connectors and Microsoft MCP servers) come with Microsoft 365 Enterprise plans (the Core tier in the service description); policy templates, observability, the registry Graph API and access packages need E7 or Agent 365 (the Premium tier) ([service description](https://learn.microsoft.com/office365/servicedescriptions/microsoft-agent-365/microsoft-agent-365)). Setup: Defender portal → Settings → Security for AI → Get started. Allow 2–4 hours for data to appear (lab guidance, not re-verified in Oct 2026).
 - Azure subscription with Contributor access
 - Roles: Global Reader + Security Reader + Security Admin (demo tenant)
 - Portals: Purview compliance, Defender XDR, Entra admin center, Copilot Studio admin, Power Platform admin

@@ -163,7 +163,7 @@ For each identified agent, complete the following table:
 ### Step 6 — Apply controls by risk level
 
 **High risk** (sensitive data access + unverified publisher):
-- For an agent in the registry, block the package: the Package Management API and the admin center can block, unblock and reassign ownership of packages (`isBlocked`)
+- For an agent in the registry, block the package: the admin center and the Package Management API can block, unblock and reassign ownership of packages (`isBlocked`); the three API calls are Graph beta only and accept delegated permissions only (`CopilotPackages.ReadWrite.All`, no application permission)
 - For an enterprise app, set `accountEnabled` to `false` on its service principal, delete its delegated grants (`DELETE /oauth2PermissionGrants/{id}`) and its app role assignments, and restrict who can consent in the future (admin consent workflow and permission grant policies)
 - Block its connectors with Power Platform DLP
 - Require a security review before re-activation

@@ -25,7 +25,7 @@ At the end of this module, you will be able to configure Defender AI Agent Inven
 
 ## Core Content
 
-1. **Differentiated telemetry by agent type:** Copilot Studio and Azure AI Foundry generate telemetry in `AgentsInfo`. Power Automate with AI steps appears in `CloudAppEvents`. Local agents (Claude Code, MCP servers, LLM scripts on endpoints) generate no cloud signal without an active MDE endpoint connector — this is the structural blind spot that no Sentinel query can resolve without the connector.
+1. **Differentiated telemetry by agent type:** Copilot Studio and Microsoft Foundry generate telemetry in `AgentsInfo`. Power Automate with AI steps appears in `CloudAppEvents`. Local agents (Claude Code, MCP servers, LLM scripts on endpoints) generate no cloud signal without an active MDE endpoint connector — this is the structural blind spot that no Sentinel query can resolve without the connector.
 
 2. **Shadow AI as the baseline condition:** Agent Builder allows any licensed user to create and share an agent without admin review; only submitting it to the organization catalog (Agent Store) goes through admin approval in the Microsoft 365 admin center (Microsoft Learn, July 2026). These agents appear in Agent 365 Registry but without an Entra Agent ID, no technical owner, and no DLP review. They are not the exception — they are the most common case in M365 E5 tenants with Copilot enabled.
 
@@ -39,7 +39,7 @@ At the end of this module, you will be able to configure Defender AI Agent Inven
 
 ### Why local agents are the hardest gap
 
-Defender AI Agent Inventory covers Copilot Studio, Azure AI Foundry, AWS Bedrock, GCP Vertex, and 20+ agent types — but only when the relevant connector is active and endpoints are onboarded via MDE. Agents running locally (Claude Code, MCP servers, OpenClaw on endpoints) generate no cloud telemetry without an active endpoint connector. The gap isn't a policy problem — it's a telemetry problem.
+Defender AI Agent Inventory covers Copilot Studio, Microsoft Foundry, AWS Bedrock, GCP Vertex, and 20+ agent types — but only when the relevant connector is active and endpoints are onboarded via MDE. Agents running locally (Claude Code, MCP servers, OpenClaw on endpoints) generate no cloud telemetry without an active endpoint connector. The gap isn't a policy problem — it's a telemetry problem.
 
 ### What `AgentsInfo` doesn't capture by default
 
@@ -82,6 +82,7 @@ Defender AI Agent Inventory covers Copilot Studio, Azure AI Foundry, AWS Bedrock
 ```kql
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | summarize
     LastSeen = max(Timestamp),
     AgentCount = dcount(AgentId),
@@ -103,7 +104,7 @@ AgentsInfo
 
 **Expected output:** Agent inventory grouped by platform and lifecycle status, classified by risk level based on ownership and Entra identity coverage.
 
-**Reading the identity columns:** `NoEntraIdentity` counts agents with neither `EntraAgentID` nor `EntraBlueprintID`; `BlueprintOnly` counts agents that have a blueprint but no agent identity in this tenant. They are different findings. The second is common for third-party agents (in a validated tenant they appeared under platform `Other`) and means *confirm how the agent authenticates*, not *identity laundering*. An agent with an `EntraAgentID` has a dedicated identity whether or not a blueprint is recorded. `High` requires no owner **and** no Entra identity at all. Counts are distinct agents (`dcountif` on `AgentId`), not snapshot rows: `AgentsInfo` keeps a snapshot per agent per day. `RiskLevel` is a triage heuristic of this lab, not the AI agent posture risk that Defender calculates (Preview): review that one in **Assets → AI agents**. `NoEntraIdentity` means `AgentsInfo` records neither an agent identity nor a blueprint; Copilot Studio agents created before May 2026 use an app registration and Agent Builder agents have no identity properties, so confirm before calling it identity laundering.
+**Reading the identity columns:** `NoEntraIdentity` counts agents with neither `EntraAgentID` nor `EntraBlueprintID`; `BlueprintOnly` counts agents that have a blueprint but no agent identity in this tenant. They are different findings. The second is common for third-party agents (in a validated tenant they appeared under platform `Other`) and means *confirm how the agent authenticates*, not *identity laundering*. An agent with an `EntraAgentID` has a dedicated identity whether or not a blueprint is recorded. `High` requires no owner **and** no Entra identity at all. Counts are distinct agents (`dcountif` on `AgentId`), not snapshot rows: `AgentsInfo` keeps a snapshot per agent per day, so the query first keeps the latest snapshot of each agent (`arg_max(Timestamp, *) by AgentId`; Microsoft Learn, Discover AI agents and assess security posture: the table stores multiple snapshots of each agent over time), and an agent whose status or name changed in the window is not counted under both values. `RiskLevel` is a triage heuristic of this lab, not the AI agent posture risk that Defender calculates (Preview): review that one in **Assets → AI agents**. `NoEntraIdentity` means `AgentsInfo` records neither an agent identity nor a blueprint; Copilot Studio agents created before May 2026 use an app registration and Agent Builder agents have no identity properties, so confirm before calling it identity laundering.
 
 #### How Step 1 classifies one agent
 
@@ -146,6 +147,7 @@ flowchart TB
 ```kql
 AgentsInfo
 | where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
 | where isnull(Owners) or array_length(Owners) == 0
     or isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
@@ -220,6 +222,7 @@ For Copilot interactions, P04-Q6 reads Copilot's own audit record (`AccessedReso
 AgentsInfo
 | where Timestamp > ago(1d)
 | where CreatedDateTime > ago(1d)
+| summarize arg_max(Timestamp, *) by AgentId
 | extend OwnerDisplay = iff(isnull(Owners) or array_length(Owners) == 0, "UNASSIGNED", tostring(Owners))
 | project
     AgentId,

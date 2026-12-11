@@ -28,7 +28,7 @@ This document is the primary deliverable of the Track B workshop. Share it with 
 | Question | Answer |
 |----------|--------|
 | Do you have a current inventory of all AI agents in your tenant? | ☐ Yes / ☐ No / ☐ Partial |
-| Which platforms are agents deployed on? | ☐ Copilot Studio ☐ Azure AI Foundry ☐ Power Automate ☐ Agent Builder ☐ Third-party ☐ Unknown |
+| Which platforms are agents deployed on? | ☐ Copilot Studio ☐ Microsoft Foundry ☐ Power Automate ☐ Agent Builder ☐ Third-party ☐ Unknown |
 | Is Defender AI Agent Inventory enabled? | ☐ Yes / ☐ No |
 | Is Microsoft Purview DSPM for AI enabled? | ☐ Yes / ☐ No |
 | Are endpoint agents (local/MCP) tracked? | ☐ Yes / ☐ No / ☐ Not applicable |

@@ -137,7 +137,9 @@ CloudAppEvents
     and ActionType == "InvokeAgent"
 | extend ResponseText = tostring(RawEventData["AgentResponse"])
 | extend PromptText = tostring(RawEventData["UserPrompt"])
-| extend AgentId = tostring(RawEventData["AgentId"])
+// InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a human calls); TargetAgentId is the invoked agent
+// (Microsoft Learn, Agent 365 observability attribute reference), so it is read first.
+| extend AgentId = coalesce(tostring(RawEventData["TargetAgentId"]), tostring(RawEventData["AgentId"]))
 // Score for schema/tool disclosure patterns in agent response
 | extend DisclosureScore = toint(
     toint(ResponseText has "\"type\": \"function\"") * 3 +

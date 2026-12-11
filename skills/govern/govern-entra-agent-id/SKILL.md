@@ -64,6 +64,8 @@ flowchart TB
 
 **How to read it.** Follow the numbers. The blueprint is created first and holds the credentials; the agent identity is created last, with a token the blueprint requests, and holds the permissions. That split is why the number of blueprints is a security decision: Learn describes a compromise of the blueprint's credentials as affecting every agent identity under it, so use one blueprint per credential boundary.
 
+This skill builds a multi-instance blueprint, which is the default. A single-instance blueprint (preview; `isSingleInstance` is set when the blueprint is created and cannot be changed) has no blueprint principal and one agent identity that shares the blueprint's client ID, so Steps 3 and 4 do not apply as written and its permissions are granted directly, with no inheritance (Learn, [Agent identity blueprints](https://learn.microsoft.com/entra/agent-id/agent-blueprint#instance-modes-preview) and [Create a single-instance agent identity](https://learn.microsoft.com/entra/agent-id/create-single-instance-agent)).
+
 ## Workflow
 
 ### Step 1 — Create the blueprint
