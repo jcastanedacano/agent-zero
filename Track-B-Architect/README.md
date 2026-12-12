@@ -10,7 +10,7 @@
 ## Prerequisites
 
 - Active M365 E5 demo or CDX tenant (see [Prerequisites.md](../Facilitator-Kit/Prerequisites.md))
-- **Agent 365 / Microsoft 365 Copilot license** — required for the `AgentsInfo` table and agent registry (Modules 01–02). Included in the M365 Copilot SKU. Assign in M365 admin center and allow 2–4 hours for propagation before lab day.
+- **Agent 365 / Microsoft 365 Copilot license** — required for the `AgentsInfo` table and agent registry (Modules 01–02). Onboard the tenant to Agent 365 and connect the Microsoft 365 connector in Defender (*Microsoft Entra ID Management events* and *Microsoft 365 activities*); it is not included in the Microsoft 365 Copilot license. Allow time for propagation before lab day.
 - Azure subscription with Contributor access for ARM template deployment
 - Roles in demo tenant: Global Reader + Security Admin + Sentinel Contributor
 - Familiarity with Microsoft Entra ID, Microsoft Sentinel, and Purview (architect level)
@@ -56,7 +56,7 @@ Use the [Gap Assessment Template](./Templates/Gap-Assessment-Template.md) to doc
 
 ## Lab Environment Deployment
 
-Deploy the Sentinel workspace with demo data before the session starts:
+Deploy the Sentinel workspace before the session starts (the template loads no sample data; see `ARM-Templates/README.md`):
 
 [![Deploy to Azure](https://aka.ms/deploytoazurebutton)](https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fjcastanedacano%2Fagent-zero%2Fmain%2FARM-Templates%2Fazuredeploy.json)
 
