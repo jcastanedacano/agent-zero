@@ -52,7 +52,7 @@ detection:
     - P03-Q12
   gaps:
     - Q12 does not cover agents whose ids are empty in `AgentsInfo`, which includes Copilot Studio agents created before May 2026 that use an app registration, and it needs `AgentsInfo` ingested next to `AuditLogs`.
-    - Q12 logs a credential addition the same way regardless of credential type (secret, certificate, or federated credential): the audit row alone does not tell a reviewer which kind of credential was just added, even though a secret or certificate carries exposure risk a federated credential does not. Confirming the type needs a separate read of the credential object itself.
+    - 'Q12 logs a credential addition the same way regardless of credential type (secret, certificate, or federated credential): the audit row alone does not tell a reviewer which kind of credential was just added, even though a secret or certificate carries exposure risk a federated credential does not. Confirming the type needs a separate read of the credential object itself.'
 
 references:
   - docs/architecture.md (section 3, the identity chain of an agent)
