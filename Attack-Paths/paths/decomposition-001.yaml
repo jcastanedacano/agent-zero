@@ -97,7 +97,7 @@ detection:
     - Prompt text (RawEventData["UserPrompt"]) is not documented as surfaced in advanced hunting per Microsoft Learn, so this query, like P03-Q7/Q8 and P05-Q7, is a pattern for a source that does carry that text rather than a working detection on current telemetry.
     - The fragment-keyword list is generic (ignore, forget, act as, and similar); a session that fragments a payload using none of those specific words would score zero on every turn and never trip the cumulative threshold either.
 references:
-  - CrowdStrike PT0200 (Algorithmic Payload Decomposition, 2025)
+  - https://www.crowdstrike.com/en-us/blog/crowdstrike-uncovers-new-prompt-injection-techniques/ (CrowdStrike, PT0200 Algorithmic Payload Decomposition, 2026-07-07)
 
 frameworks:
   atlas:

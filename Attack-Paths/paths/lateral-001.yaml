@@ -59,7 +59,7 @@ detection:
     - "No query confirms whether a given InvokeAgent call was actually authorized by the end user versus initiated autonomously by the calling agent; the query surfaces the call itself (CallingAgent -> TargetAgent), not the authorization decision behind it."
     - Declared agent-to-agent trust relationships (AgentsInfo.ConnectedAgents) and observed InvokeAgent traffic live on different surfaces in this tenant's telemetry today, so a declared link and an actual call cannot yet be correlated in one query.
 references:
-  - Anthropic, "Zero Trust for AI Agents" (multi-agent trust boundaries)
+  - https://claude.com/blog/zero-trust-for-ai-agents (Anthropic, "Zero Trust for AI agents", 2026-05-27, lists multi-agent coordination among its security considerations)
 
 frameworks:
   attack:

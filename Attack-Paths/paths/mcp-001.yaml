@@ -24,12 +24,12 @@ description: |
 graph:
   nodes:
     - { id: actor, label: Operator of the MCP server, sub: Controls what tools/list returns, type: attacker, x: 90, y: 200 }
-    - { id: approval, label: Tool approved once, sub: By name, under require_approval, type: asset, x: 330, y: 90 }
+    - { id: approval, label: Tool approved once, sub: "By name, under require_approval", type: asset, x: 330, y: 90 }
     - { id: agent, label: Foundry agent, sub: Keeps calling the tool by name, type: agent, x: 570, y: 200 }
-    - { id: resources, label: Whatever the new definition can reach, sub: Parameters, scope or behavior the original review never saw, type: victim, x: 800, y: 90 }
+    - { id: resources, label: Whatever the new definition can reach, sub: "Parameters, scope or behavior the original review never saw", type: victim, x: 800, y: 90 }
   edges:
     - { from: actor, to: approval, label: Definition approved at connection time }
-    - { from: actor, to: agent, label: Server-side redefinition, no re-approval }
+    - { from: approval, to: agent, label: "Server-side redefinition, no re-approval" }
     - { from: agent, to: resources, label: Keeps invoking the same tool name }
 
 prerequisites:
@@ -39,9 +39,9 @@ prerequisites:
 
 limitations: |
   This path has not been reproduced against a live Foundry agent connected to a real MCP server: that would require operating a server the
-  attacker controls and observing whether Foundry's runtime re-prompts on a changed definition, which not tested here. The decision logic that
+  attacker controls and observing whether Foundry's runtime re-prompts on a changed definition, which was not tested here. The decision logic that
   distinguishes a pinned from an unpinned version and a capability expansion from a routine update was validated twice in a client-side
-  simulation (D3FEND Cyber Range, Desafío 5), 8 of 8 cases both times, but that simulation does not call a real MCP server and its result is not
+  simulation (D3FEND Cyber Range, challenge 5), 8 of 8 cases both times, but that simulation does not call a real MCP server and its result is not
   evidence about Foundry's own runtime behavior.
 
 recommendation: |
@@ -63,9 +63,9 @@ detection:
 references:
   - https://learn.microsoft.com/azure/foundry/agents/how-to/tools/model-context-protocol (Foundry's own MCP tool connector and require_approval)
   - https://learn.microsoft.com/azure/foundry/agents/concepts/toolbox-overview (toolbox versioning for MCP-compatible endpoints)
-  - CSA AI Safety Initiative, "MCP Tool Poisoning: Adversarial Hijacking of AI Agent Workflows" (2026-07-02)
-  - Check Point Research, CVE-2025-54136 "MCPoison" (Cursor IDE MCP approval flow, 2025-07)
-  - Invariant Labs, tool description poisoning and rug-pull proof of concept against production MCP servers (2025-04)
+  - 'https://labs.cloudsecurityalliance.org/wp-content/uploads/2026/07/CSA%5Fresearch%5Fnote%5Fmcp%5Ftool%5Fpoisoning%5Fai%5Fagent%5Fexfiltration%5F20260702-csa-styled.pdf (CSA AI Safety Initiative research note "MCP Tool Poisoning: Adversarial Hijacking of AI Agent Workflows", 2026-07-02)'
+  - https://research.checkpoint.com/2025/cursor-vulnerability-mcpoison/ (Check Point Research, CVE-2025-54136 "MCPoison", Cursor IDE MCP approval flow, 2025-08-05)
+  - 'https://invariantlabs.ai/blog/mcp-security-notification (Invariant Labs, "MCP Security Notification: Tool Poisoning Attacks", 2025-04-01, includes the rug pull case)'
 
 frameworks:
   owasp: [MCP03:2025]
@@ -79,5 +79,5 @@ validation:
     The mechanism is Microsoft-documented (Foundry's require_approval is evaluated per tool name, not re-verified against the definition on later
     calls per the public MCP specification) and the attack class is public research with a named CVE (CVE-2025-54136) and multiple 2025-2026
     write-ups. Not reproduced: a live rug pull against a Foundry-connected MCP server. A client-side simulation of the decision logic exists in the
-    D3FEND Cyber Range (Desafío 5) and was validated 8/8 twice, but it is not a `lab` in this schema's sense (no tenant-exercise, no iac): it calls
+    D3FEND Cyber Range (challenge 5) and was validated 8/8 twice, but it is not a `lab` in this schema's sense (no tenant-exercise, no iac): it calls
     no real MCP server, so no `lab` block is included here rather than forcing it into tenant-exercise or iac.

@@ -442,7 +442,7 @@ AgentsWithDiscovery
 //      single-turn scanners; only when correlated across turns does the full
 //      malicious instruction appear. Detection strategy: score each prompt in
 //      a session, then sum session-level scores across a short window.
-// Reference: CrowdStrike PT0200 (Algorithmic Payload Decomposition, 2025)
+// Reference: CrowdStrike PT0200 (Algorithmic Payload Decomposition, 2026)
 //            MITRE ATLAS AML.T0051 | OWASP ASI01 (Agent Goal Hijack, 2026)
 // Recommended: Analytics Rule | Frequency: 15m | Lookback: 2h | Severity: High
 // NOTE: The ActionType was "AgentInteraction", which is not a documented value; it is now
