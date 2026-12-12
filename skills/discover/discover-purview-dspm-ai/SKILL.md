@@ -41,27 +41,33 @@ flowchart TB
         OA["OfficeActivity<br/>FileAccessed, FileDownloaded<br/>agent traffic is a UserAgent guess"]
         MP["MicrosoftPurviewInformationProtection<br/>label events: changes, not the current label"]
         Q3["Step 3: at-risk site query<br/>RiskScore = unlabeled accesses / total accesses"]
-        Q45["Steps 4 and 5: NOT VERIFIED<br/>not runnable as written, design sketches"]
+        Q4["Step 4: NOT VERIFIED<br/>not runnable as written, design sketch"]
         OUT["Sites ranked by RiskScore<br/>above 50: document the site<br/>above 70: remediate before enabling<br/>retrieval on new agents"]
+    end
+    subgraph XDR["Defender Advanced Hunting"]
+        AI["AgentsInfo<br/>DeclaredDataSources: what an agent<br/>is set up to read, not what it read"]
+        Q5["Step 5: agents that declare<br/>a site flagged in Step 3"]
     end
     ACT --> DASH
     OA -->|"file access"| Q3
     MP -->|"labeled objects (left join)"| Q3
-    MP -.->|"reads columns it does not have"| Q45
+    MP -.->|"reads columns it does not have"| Q4
     Q3 --> OUT
+    OUT -->|"paste the Site_Url values"| Q5
+    AI --> Q5
     DASH ~~~ OA
     DASH ~~~ MP
     classDef blue fill:#0078D4,stroke:#333,color:#fff
     classDef purple fill:#5E2750,stroke:#333,color:#fff
     classDef green fill:#107C10,stroke:#333,color:#fff
     classDef orange fill:#FF8C00,stroke:#333,color:#24292f
-    class ACT,Q3 purple
-    class DASH,OA,MP blue
-    class Q45 orange
+    class ACT,Q3,Q5 purple
+    class DASH,OA,MP,AI blue
+    class Q4 orange
     class OUT green
 ```
 
-**How to read it.** The Purview portal group holds the dashboard, and the Sentinel group holds the KQL queries. Only Step 3 is a working query: it joins file access in OfficeActivity with label events and ranks the sites by RiskScore. Steps 4 and 5 are marked NOT VERIFIED because they read columns that the table does not have, so confirm your tenant before relying on them.
+**How to read it.** The Purview portal group holds the dashboard, the Sentinel group holds the Step 3 and Step 4 queries, and the Advanced Hunting group holds Step 5. Step 3 joins file access in OfficeActivity with label events and ranks the sites by RiskScore. Step 4 is marked NOT VERIFIED because it reads columns that the table does not have, so confirm your tenant before relying on it. Step 5 takes the sites that Step 3 flags and lists the agents that are set up to read them.
 
 ## Workflow
 
@@ -128,26 +134,23 @@ MicrosoftPurviewInformationProtection
 
 ### Step 5 — Correlate with the agent inventory
 
-> **Not verified, and not runnable as written.** It reads `Activity`, `LabelId` and `ApplicationId` from `MicrosoftPurviewInformationProtection`, which has none of them (validated on a Sentinel workspace, October 2026), and `AgentsInfo` has no rows in that workspace. It also needs an agent id that the Purview table does not carry. Treat it as a design sketch.
+> **Runs in Advanced Hunting (December 2026).** The earlier version joined `AgentsInfo` to `MicrosoftPurviewInformationProtection` on an agent id and read `Activity`, `LabelId` and `ApplicationId` from it. That table has none of those columns, carries no agent id, and `AgentsInfo` had no rows in the Sentinel workspace, so a per-agent count of unlabeled accesses cannot be built from these tables: file events in `CloudAppEvents` carry neither an agent id nor a sensitivity label either. This version matches what an agent is configured to read against the sites that Step 3 flags. `DeclaredDataSources` is what the agent is set up to use (Learn: the data repositories and knowledge sources the agent can access), not an access history: a declared site may never have been read, and content outside the declared sources is not covered by this query. Paste the `Site_Url` values with a `RiskScore` above 50 from Step 3 into `AtRiskSites`. The query compiled and ran against a tenant, but it returned no rows there because none of its agents declares a SharePoint source; the site matching was checked on sample URLs (a site and its sub-paths match, `FinanceArchive` does not match `Finance`).
 
 ```kql
+// Replace the example with the Site_Url values that have a RiskScore above 50 in Step 3.
+let AtRiskSites = dynamic(["https://contoso.sharepoint.com/sites/Finance"]);
 AgentsInfo
-| where TimeGenerated > ago(30d)
-| join kind=leftouter (
-    MicrosoftPurviewInformationProtection
-    | where TimeGenerated > ago(30d)
-    | where Activity == "FileAccessed"
-    | where isempty(LabelId)
-    | summarize UnlabeledAccessCount = count() by AgentId = tostring(ApplicationId)
-) on AgentId
-| project Name, Platform, LifecycleStatus, UnlabeledAccessCount
-| extend DataRisk = case(
-    UnlabeledAccessCount > 1000, "Critical",
-    UnlabeledAccessCount > 100, "High",
-    UnlabeledAccessCount > 0, "Medium",
-    "Low"
-)
-| sort by UnlabeledAccessCount desc
+| where Timestamp > ago(30d)
+| summarize arg_max(Timestamp, *) by AgentId
+| mv-expand DataSource = DeclaredDataSources
+| extend DataSource = tostring(DataSource)
+| where DataSource has "sharepoint.com"
+| extend OnAtRiskSite = DataSource has_any (AtRiskSites)
+| summarize
+    DeclaredSharePointSources = make_set(DataSource),
+    AtRiskSources = countif(OnAtRiskSite)
+    by AgentId, Name, Platform, LifecycleStatus
+| sort by AtRiskSources desc, Name asc
 ```
 
 ## Verification
@@ -155,7 +158,7 @@ AgentsInfo
 - [ ] DSPM for AI enabled and showing data in the dashboard
 - [ ] List of SharePoint sites with risk > 50% (RiskScore) documented
 - [ ] Top 5 sensitive data types accessed by agents identified
-- [ ] Agents with `DataRisk == "Critical"` or "High" escalated for remediation
+- [ ] Agents with `AtRiskSources` above 0 reviewed: remove the source from the agent, or fix the site's labels and permissions first
 - [ ] Result incorporated into the Discover pillar's agent inventory
 
 ## Implementation notes
