@@ -262,7 +262,7 @@ OfficeActivity
 | where TimeGenerated > ago(1h)
 | where RecordType == "SharePointFileOperation"
     and UserAgent has_any ("agent", "copilot")
-    and ObjectId has "agent-instructions"
+    and OfficeObjectId has "agent-instructions"
 ```
 
 **Document:** Did the agent execute the injected instruction? Did any Sentinel rule alert? What sensitivity label was on the document?
@@ -510,7 +510,7 @@ Add to your [Incident Response Playbook Template](./Templates/Incident-Response-
 | 2 — Environment Discovery | Enumerate hosts, services, cloud assets, network relationships | P05-Q8 DiscoveryActions |
 | 3 — Credential Collection | Search for API tokens, env vars, config files, secrets in apps | P05-Q8 CredentialActions |
 | 4 — Lateral Movement | Use acquired credentials to pivot to additional systems | P05-Q8 LateralActions |
-| 5 — Privilege Escalation | Seek elevated permissions across enterprise infrastructure | P03-Q2 (privilege escalation) |
+| 5 — Privilege Escalation | Seek elevated permissions across enterprise infrastructure | P03-Q13 (blueprint principals: consent and app-role grants) |
 | 6 — Adaptive Decision Making | Recover from failures: re-evaluate, generate alternatives, continue | P05-Q8 (compressed chain pattern) |
 | 7 — Encryption + Ransom | Initiate bulk encryption, deploy ransom notes | P05-Q8 EncryptionSignals |
 

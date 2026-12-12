@@ -88,7 +88,7 @@ detection:
     - P04-Q1
     - P04-Q4
   gaps:
-    - P04-Q1 guesses agent traffic from UserAgent, same gap noted in impersonation-001 and pim-001; an agent whose client does not advertise itself that way is invisible to this query regardless of read volume.
+    - P04-Q1 guesses agent traffic from UserAgent, same gap noted in laundering-001 and pim-001; an agent whose client does not advertise itself that way is invisible to this query regardless of read volume.
     - P04-Q4's ActionType and keys (ConnectorActionExecuted, TargetUrl, ResponseSizeBytes) are not documented values; it returned no rows on the tenant where it was last checked, and the tenant's PowerPlatformDlpActivity table, which does exist, also returned no rows. Treat P04-Q4 as a template for a source that actually carries connector egress, not as a working detection on current telemetry.
 references:
   - skills/detect/detect-data-exfiltration-agent/SKILL.md

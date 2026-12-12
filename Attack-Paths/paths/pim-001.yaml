@@ -127,8 +127,7 @@ lab:
       - Treat a pattern of repeated renewals on the same assignment as a signal to convert it into a deliberately reviewed, longer window instead of an indefinitely-renewed short one.
       - Review Azure RBAC role assignments directly (az role assignment list --include-inherited) alongside PIM, since a permanent assignment next to an agent identity bypasses PIM entirely without PIM itself ever showing it.
     detect:
-      queries:
-        - P03-Q5
+      queries: []
       events:
         - source: AuditLogs
           operation: Add member to role in PIM completed (timebound), principal type ServicePrincipal
