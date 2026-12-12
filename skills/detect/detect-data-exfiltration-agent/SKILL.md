@@ -142,7 +142,7 @@ Microsoft Purview → Data Security Posture Management (DSPM) for AI → Recomme
 
 Insider Risk Management also has a policy template for agents hosted on Copilot Studio and Microsoft Foundry: it detects risky prompts, agents generating
 sensitive responses, agents accessing sensitive or priority SharePoint files and risky websites, and agents sharing SharePoint files with people outside
-the organization, and it tracks activity above the agent's baseline (Learn, "Insider Risk Management policy templates"; applied by default).
+the organization, and it tracks activity above the agent's baseline (Learn, "Insider Risk Management policy templates"; the agents template is in preview, and it is applied by default).
 
 ## Verification
 

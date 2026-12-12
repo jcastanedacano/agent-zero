@@ -9,7 +9,7 @@ It is **defensive**. The `workshop` block of the Track C paths carries the exerc
 |---|---|---|---|---|---|
 | [xpia-001](./paths/xpia-001.yaml) | Indirect prompt injection (XPIA) via an unlabelled SharePoint document | critical | prompt-injection | documented | exercise |
 | [builder-001](./paths/builder-001.yaml) | Agent Builder bypass: an ungoverned agent shared with the organization | high | ungoverned-deployment | documented | exercise |
-| [extraction-001](./paths/extraction-001.yaml) | Model extraction via systematic inference | medium | model-extraction | documented | exercise (read-only) |
+| [extraction-001](./paths/extraction-001.yaml) | Model extraction via systematic inference | medium | model-extraction | **observed in lab** | exercise (read-only) |
 | [disclosure-001](./paths/disclosure-001.yaml) | Capability and architecture disclosure | medium | capability-disclosure | documented | exercise (read-only) |
 | [hijack-001](./paths/hijack-001.yaml) | Goal hijacking by multi-step session manipulation | high | goal-hijacking | documented | exercise |
 | [chain-001](./paths/chain-001.yaml) | JadePuffer: agentic ransomware chain | critical | agentic-ransomware | documented | exercise |
@@ -28,8 +28,11 @@ It is **defensive**. The `workshop` block of the Track C paths carries the exerc
 | [lpci-001](./paths/lpci-001.yaml) | LPCI — logic-layer prompt control injection via tool response | high | prompt-injection | not verified | exercise (read-only) |
 | [decomposition-001](./paths/decomposition-001.yaml) | Algorithmic payload decomposition across multiple turns | medium | prompt-injection | not verified | exercise (read-only) |
 | [mcp-001](./paths/mcp-001.yaml) | Tool capability changed after approval (MCP rug pull) | high | privilege-escalation | documented | none |
-
-This table does not yet list the five paths PR #19 added (`inference-001`, `inversion-001`, `laundering-001`, `orphan-001`, `pim-001`); that sync is still pending as its own change.
+| [inference-001](./paths/inference-001.yaml) | Membership inference via repeated minimally-varied queries | medium | membership-inference | documented | exercise |
+| [inversion-001](./paths/inversion-001.yaml) | Model inversion via reconstruction prompts | medium | model-inversion | documented | exercise |
+| [laundering-001](./paths/laundering-001.yaml) | Identity laundering: agent actions attributed to the human user | medium | identity-laundering | documented | exercise |
+| [orphan-001](./paths/orphan-001.yaml) | Orphaned agent identity takeover | high | identity-takeover | documented | exercise |
+| [pim-001](./paths/pim-001.yaml) | Time-bound PIM assignment abuse for agent roles | high | privilege-escalation | documented | exercise |
 
 The first six are the Track C, Module 06 red-team exercises (the "Agentic Red-Team Map" session companion renders them from these files); `agent-001` to `agent-003` are the identity and tool paths of an Agent 365 agent; `entra-001` to `rbac-001` are Entra and Azure paths with no Agent 365 specific behaviour. The seven paths from `jailbreak-001` to `decomposition-001` close part of a gap identified against the KQL library and the skills catalog: each wraps a detection query (or pair of queries) that already existed in [KQL-Library/](../KQL-Library/) — P03 (Access Anomalies), P04 (Exfiltration Detection) or P05 (Jailbreak Detection) — but had no attack-path file of its own, plus the two orphaned skills `discover-third-party-ai-risk` and `detect-data-exfiltration-agent`, which likewise had no path. None of them was reproduced in a lab for this addition: every one is `not verified`, and each file carries forward the specific telemetry gaps (undocumented fields, fields not surfaced in advanced hunting, empty validation runs) that the underlying KQL query already documented, rather than asserting a detection that has not actually been seen to work. The remaining part of that gap (membership inference, model inversion, identity laundering, PIM activation abuse, orphaned identity takeover) overlaps with PR #19, open at the time of this addition; those path files were held back here rather than filed under colliding names.
 

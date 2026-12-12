@@ -20,7 +20,7 @@ effort_hours: 2
 ## When to use
 
 - After `discover-inventory-agents-copilot-studio`
-- As input for `govern-dlp-policy-copilot-prompts` and `protect-purview-ai-hub`
+- As input for `govern-dlp-policy-copilot-prompts` and `protect-purview-ai-hub-monitoring`
 - When a per-agent data exposure matrix is required
 
 ## Prerequisites
