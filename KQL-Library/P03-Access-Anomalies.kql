@@ -133,7 +133,7 @@ EntraIdSpnSignInEvents
 // -----------------------------------------------------------------------------
 CloudAppEvents
 | where TimeGenerated > ago(1h)
-| where Application in ("Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
+| where Application in ("Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
     and ActionType == "InvokeAgent"
 | extend ResponseText = tostring(RawEventData["AgentResponse"])
 | extend PromptText = tostring(RawEventData["UserPrompt"])
@@ -199,7 +199,7 @@ CloudAppEvents
 // -----------------------------------------------------------------------------
 CloudAppEvents
 | where TimeGenerated > ago(7d)
-| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft Copilot", "Copilot Studio")
+| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio")
     and ActionType in ("InvokeAgent", "InferenceCall")
 | extend CallerIdentity = coalesce(
     tostring(RawEventData["CallerObjectId"]),
@@ -503,7 +503,7 @@ AzureDiagnostics
 // -----------------------------------------------------------------------------
 CloudAppEvents
 | where TimeGenerated > ago(4h)
-| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft Copilot", "Copilot Studio")
+| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio")
     and ActionType in ("InvokeAgent", "InferenceCall")
 | extend CallerIdentity = coalesce(
     tostring(RawEventData["CallerObjectId"]),
@@ -570,7 +570,7 @@ CloudAppEvents
 // -----------------------------------------------------------------------------
 CloudAppEvents
 | where TimeGenerated > ago(24h)
-| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft Copilot", "Copilot Studio")
+| where Application in ("Azure AI Foundry", "Azure OpenAI", "Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio")
     and ActionType in ("InvokeAgent", "InferenceCall")
 | extend CallerIdentity = coalesce(
     tostring(RawEventData["CallerObjectId"]),
