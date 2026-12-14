@@ -152,8 +152,7 @@ lab:
       - Restrict in the Microsoft 365 admin center who can share Agent Builder agents with the organization (open to all users by default); with it restricted, an admin must approve and deploy the agent before anyone else can use it.
       - "Where org-wide sharing cannot or should not be restricted tenant-wide, steer distribution toward the organization catalog instead: as this lab's comparison shows, catalog submission requires admin approval unconditionally, independent of the org-wide sharing setting."
     detect:
-      queries:
-        - P02-Q2
+      queries: []
       events:
         - source: CopilotActivity
           operation: AgentName or AgentId on a CopilotInteraction record
