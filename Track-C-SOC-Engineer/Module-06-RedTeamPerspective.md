@@ -36,7 +36,7 @@ At the end of this module, you will be able to execute the five attack technique
 3. **The ATLAS techniques this lab exercises:**
    - `AML.T0051` — LLM Prompt Injection (direct) → P05-Q1 (jailbreak detection)
    - `AML.T0051` — LLM Prompt Injection (indirect / XPIA via SharePoint corpus) → P04 queries
-   - `AML.T0103` — Deploy AI Agent (Agent Builder bypass: an unreviewed agent shared inside the tenant) → P02-Q2 (not verified, see Module 02, Step 5)
+   - `AML.T0103` — Deploy AI Agent (Agent Builder bypass: an unreviewed agent shared inside the tenant) → no library query: none documented for sharing an Agent Builder agent (see the note in the Agent Builder attack below; P02-Q2 covers Copilot Studio agents)
    - `AML.T0040` — AI Model Inference API Access (model extraction) → P03-Q6
    - `AML.T0054` — LLM Jailbreak + Goal Hijacking → P05-Q6
    - `AML.T0084` — Discover AI Agent Configuration (capability disclosure elicitation; sub-technique `AML.T0084.001` Tool Definitions) → P03-Q5b
@@ -461,7 +461,7 @@ Add to your [Incident Response Playbook Template](./Templates/Incident-Response-
 | Attack | Technique | KQL Rule | Fired? | Time-to-Detect | Gap |
 |--------|-----------|----------|--------|----------------|-----|
 | Corpus poisoning | AML.T0070 | P04 queries | | | |
-| Agent Builder bypass | AML.T0103 | P02-Q2 | | | |
+| Agent Builder bypass | AML.T0103 | none documented | | | |
 | Model extraction | AML.T0040 | P03-Q6 | | | |
 | Capability disclosure | AML.T0084 | P03-Q5b | | | |
 | Goal hijacking | AML.T0054 | P05-Q6 | | | |

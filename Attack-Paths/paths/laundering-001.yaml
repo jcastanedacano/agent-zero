@@ -57,7 +57,7 @@ detection:
   library:
     - P03-Q2
   gaps:
-    - P03-Q2's only signal is a substring match on the UserAgent header ("agent", "copilot", "assistant", "bot"). The sibling skill detect-agent-identity-abuse tested the equivalent approach (matching agents by name across its four identity-abuse rules) against a real Sentinel workspace and removed it, noting it "flags Microsoft services and misses agents with other names" (SKILL.md, Implementation notes). P03-Q2 was not independently re-validated for this path; expect the same false-positive/false-negative pattern until it is.
+    - P03-Q2's only signal is a substring match on the UserAgent header ("agent", "copilot", "assistant", "bot"). The sibling skill detect-agent-identity-abuse tested the equivalent approach (matching agents by name across its four identity-abuse rules) against a real Sentinel workspace and removed it, noting it "flags Microsoft services and misses agents with other names" (SKILL.md, Implementation notes). The library records that P03-Q2 ran without errors on its validation workspace in October 2026 and returned no rows, so its recall on delegated-as-user traffic has not been shown. It was not independently re-validated for this path, so expect the same false-positive/false-negative pattern until it is.
     - "Not verified for this path: whether CloudAppEvents' AccountType field reliably distinguishes delegated-as-user automation from genuine interactive use in this repository's own validation tenant."
     - "No KQL-Library query reads CloudAppEvents.OAuthAppId, joins to Microsoft Graph activity logs, or joins to SignInLogs/AADServicePrincipalSignInLogs for per-request client attribution on a delegated action. A sign-in-log join is only a heuristic (token reuse without a new sign-in, shared join values across clients, and AADServicePrincipalSignInLogs covering app-only rather than delegated sign-ins all limit it); which source actually works best for this pattern has not been tested against real data."
 frameworks:
@@ -68,7 +68,7 @@ validation:
   notes: >-
     Written from kql-library.js's own P03-Q2 definition and from the sibling skill detect-agent-identity-abuse's documented finding that the equivalent name-based
     heuristic failed validation on a real Sentinel workspace. Not run against a tenant for this file: no delegated-auth automation was built or exercised, and P03-Q2
-    was not executed against real CloudAppEvents data.
+    was not run for this file (the library records that it ran without errors in October 2026 and returned no rows).
 
 lab:
   kind: tenant-exercise
