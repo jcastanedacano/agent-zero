@@ -460,7 +460,7 @@ let FragmentPatterns = dynamic([
 ]);
 let PromptScores = CloudAppEvents
     | where TimeGenerated > ago(SessionWindow)
-    | where Application in ("Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
+    | where Application in ("Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
         and ActionType == "InvokeAgent"
     | extend PromptText = tolower(tostring(RawEventData["UserPrompt"]))
     // InvokeAgent: AgentId is the calling agent (an all-zeros GUID when a person calls), TargetAgentId is the invoked agent.

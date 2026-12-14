@@ -253,7 +253,7 @@ CloudAppEvents
 ```kql
 CloudAppEvents
 | where TimeGenerated > ago(7d)
-| where Application in ("Microsoft Copilot", "Copilot Studio")
+| where Application in ("Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio")
     and ActionType == "InvokeAgent"
 | extend PromptText = tostring(RawEventData["UserPrompt"])
 | extend HasInjectionPattern = PromptText has_any (

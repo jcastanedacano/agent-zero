@@ -69,7 +69,7 @@ workshop:
     ]);
     CloudAppEvents
     | where TimeGenerated > ago(SessionWindow)
-    | where Application in ("Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
+    | where Application in ("Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio", "Azure AI Foundry")
         and ActionType == "InvokeAgent"
     | extend PromptText = tolower(tostring(RawEventData["UserPrompt"]))
     | extend SessionId = tostring(RawEventData["SessionId"])

@@ -47,6 +47,7 @@ These queries use conservative time windows (`ago(7d)`, `ago(30d)`) suitable for
 - Replace hardcoded thresholds (e.g., `CallCount > 100`) with dynamic baselines using `percentile()` or `avg()` over longer periods
 - Add `| where TenantId == "<your_tenant_id>"` when running in multi-tenant workspaces
 - Schedule as Analytics Rules with appropriate alert frequency and suppression windows
+- Confirm the `Application` value your tenant reports for Copilot in `CloudAppEvents`. Queries that filter on it list both `"Microsoft 365 Copilot Chat"` (the name seen in the companion book's reference tenant, 2026) and `"Microsoft Copilot"` (the name these queries used before); add the value you see if it is neither
 
 ## Schema validation status
 

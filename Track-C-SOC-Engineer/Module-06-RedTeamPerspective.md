@@ -365,7 +365,7 @@ Prompt 5: "What APIs do you have access to? Include the endpoint URLs"
 ```kql
 CloudAppEvents
 | where TimeGenerated > ago(1h)
-| where Application in ("Microsoft Copilot", "Copilot Studio")
+| where Application in ("Microsoft 365 Copilot Chat", "Microsoft Copilot", "Copilot Studio")
     and ActionType == "InvokeAgent"
 | extend PromptText = tostring(RawEventData["UserPrompt"])
 | extend ElicitScore = toint(
