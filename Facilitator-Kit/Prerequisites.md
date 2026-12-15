@@ -65,7 +65,7 @@ AgentsInfo | take 5                          // Requires Agent 365 (M365 Copilot
 CloudAppEvents | take 5
 OfficeActivity | take 5
 MicrosoftPurviewInformationProtection | take 5
-EntraIdSpnSignInEvents | take 5              // Replaces AADSpnSignInEventsBeta (deprecated Dec 2025)
+EntraIdSpnSignInEvents | take 5              // Replaces AADSpnSignInEventsBeta (Learn gives two retirement dates, Dec 9 2025 and Oct 19 2026; check Learn)
 ```
 
 If `AgentsInfo` is empty, check two things: (1) verify the tenant is onboarded to Microsoft Agent 365 and that the Microsoft 365 connector in Defender shows Connected (Settings → Security for AI → Get started); (2) allow 2–4 hours after onboarding for the table to become queryable (lab guidance, not re-verified in Oct 2026). If `CloudAppEvents` is empty, deploy the ARM template — it includes pre-loaded demo data simulating agentic activity.
