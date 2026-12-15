@@ -169,7 +169,7 @@ lab:
     teardown: []
   defend:
     prevent:
-      - "Require mandatory human-in-the-loop approval for high-privilege actions like an external email send, bound to the specific recipient and content rather than a generic \"continue\" prompt; in Copilot Studio, a Run a multistage approval step (Human review connector) in the tool's own agent flow is the concrete mechanism, as demonstrated by the hardened variant in this lab."
+      - "Require mandatory human-in-the-loop approval for high-privilege actions like an external email send, bound to the specific recipient and content rather than a generic \"continue\" prompt; in Copilot Studio, a Run a multistage approval step (Human review connector) in the tool's own agent flow is the concrete mechanism, as the lab's hardened variant is designed to show; it was not run in this repository."
       - "Scope tools by least agency per agent: an agent whose job is low-risk should not hold an external-send capability at all, approval or not."
     detect:
       queries:

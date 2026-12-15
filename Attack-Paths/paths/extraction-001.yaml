@@ -196,7 +196,7 @@ lab:
     prevent:
       - Disable key authentication on the resource (disableLocalAuth, or the Azure Policy that requires it) so Microsoft Entra ID is the only way in. The change can take minutes to hours to propagate.
       - With Entra as the only method, assign the invoke role only to the identities that need it and add a Conditional Access policy for them (demo-tenant equivalent of the Secure Access session referenced in the source module).
-      - "As the hardened comparison in this lab shows, disabling local authentication is the concrete change that stops the key-authenticated loop used in the vulnerable run from reaching the model at all, not only a recommendation; confirm it with a 401 probe before relying on it."
+      - "The lab's hardened comparison was not replayed (it follows Microsoft Learn's documented behavior, not a test), so this is the expected effect, not an observed one: disabling local authentication is the concrete change that should stop the key-authenticated loop used in the vulnerable run from reaching the model at all; confirm it with a 401 probe before relying on it."
       - Treat the deployment quota as a brake, not as a per-caller limit. The HTTP 429 seen in the lab came from the quota. Per-caller limits were not verified.
     detect:
       queries:

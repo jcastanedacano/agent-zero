@@ -166,7 +166,7 @@ lab:
   defend:
     prevent:
       - Scope agent retrieval to what a given request plausibly needs rather than standing access to an entire site or mailbox.
-      - "Apply a Power Platform DLP policy that classifies the data source connector (SharePoint, Exchange) as Business and any general-purpose HTTP/webhook connector as Non-Business or Blocked: as the hardened variant in this lab shows, this prevents the same flow from combining bulk read and arbitrary external egress at all, not just after the fact."
+      - "Apply a Power Platform DLP policy that classifies the data source connector (SharePoint, Exchange) as Business and any general-purpose HTTP/webhook connector as Non-Business or Blocked: the lab's hardened variant is designed to check that this prevents the same flow from combining bulk read and arbitrary external egress at all, not just after the fact; it was not run in this repository."
     detect:
       queries:
         - P04-Q1

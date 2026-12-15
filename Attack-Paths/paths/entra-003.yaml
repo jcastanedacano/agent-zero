@@ -122,7 +122,7 @@ lab:
   defend:
     prevent:
       - Keep RoleManagement.ReadWrite.Directory off any automation whose actual job is not role assignment, and review every current holder; the permission is equivalent to whatever it can assign, not to some lesser "management" capability.
-      - "Do not rely on a role's PIM configuration to contain this permission: as this lab shows, a holder of RoleManagement.ReadWrite.Directory can create an active assignment directly, independent of whether the target role is normally PIM-eligible for human admins. PIM governs the elevation flow for principals who request it, not a boundary this permission itself respects."
+      - "Do not rely on a role's PIM configuration to contain this permission: as this lab is designed to show (it was not run in this repository), a holder of RoleManagement.ReadWrite.Directory can create an active assignment directly, independent of whether the target role is normally PIM-eligible for human admins. PIM governs the elevation flow for principals who request it, not a boundary this permission itself respects."
       - Use restricted management administrative units and role-assignable groups where available, and keep break-glass accounts monitored separately from this control.
     detect:
       events:

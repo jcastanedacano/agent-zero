@@ -131,7 +131,7 @@ lab:
     prevent:
       - Treat Application.ReadWrite.All and the application administrator roles as tier-0 for every privileged application in the tenant, not only for directory-role holders.
       - Use Application.ReadWrite.OwnedBy instead, wherever an application only needs to manage applications it owns.
-      - "Enforce app management policies tenant-wide or per-application: no password credentials, short certificate lifetimes, as demonstrated by the hardened target in this lab."
+      - "Enforce app management policies tenant-wide or per-application: no password credentials, short certificate lifetimes, as the lab's hardened target is designed to show; the lab was not run in this repository."
       - Require Conditional Access for workload identities where supported, and review credential age on every privileged application on a schedule.
     detect:
       events:
