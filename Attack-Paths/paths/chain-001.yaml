@@ -207,7 +207,7 @@ lab:
   defend:
     prevent:
       - "Close the entry point this chain assumes: Agent Builder governance (builder-001's own defend.prevent) stops the ungoverned agent that makes stages 2-7 possible in the first place."
-      - "Grant agent identities least privilege for each tool slot individually, not just at agent-creation time: as the hardened variant in this lab shows, capping Key Vault to LIST, removing self-group-add, and bounding bulk download each independently stop a later stage even when Stage 1 (builder-001) already succeeded."
+      - "Grant agent identities least privilege for each tool slot individually, not just at agent-creation time: the lab's hardened variant is designed to check whether capping Key Vault to LIST, removing self-group-add, and bounding bulk download each independently stop a later stage even when Stage 1 (builder-001) already succeeded; it was not run in this repository."
       - Patch and harden any internet-exposed AI development platform (Langflow, Flowise, n8n, Dify) with the same rigor as a production system; do not expose one without a WAF.
       - "Monitor for compressed multi-stage chains from a single agent identity: the signal is how many distinct action types appear close together in time, not the severity of any one action."
     detect:

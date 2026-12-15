@@ -130,7 +130,7 @@ lab:
     prevent:
       - Review grants at the blueprint principal itself, not only at each agent identity's own permissions view, since the admin center's per-identity view will not show an inherited grant.
       - Treat every resource application marked inheritable for a blueprint as part of that blueprint's full reach, and keep the list of who can grant consent or assign app roles on blueprint principals to a minimum.
-      - Default new resource applications on a blueprint to inheritableScopes/inheritableRoles = none, and require a deliberate, documented decision to set a resource to allAllowed, per Microsoft's own best-practice guidance; the hardened comparison in this lab shows none is the actual control, not merely a smaller version of the same risk.
+      - Default new resource applications on a blueprint to inheritableScopes/inheritableRoles = none, and require a deliberate, documented decision to set a resource to allAllowed, per Microsoft's own best-practice guidance; the lab's hardened comparison is designed to show that none is the actual control, not merely a smaller version of the same risk; it was not run in this repository.
       - Alert on any new consent or app role grant targeting a blueprint principal specifically, since that single event is the only point where the change is visible before it reaches a token.
     detect:
       queries:
