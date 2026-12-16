@@ -58,7 +58,7 @@ Defender AI Agent Inventory covers Copilot Studio, Microsoft Foundry, AWS Bedroc
 | `Platform` | string | Copilot Studio, Azure AI Foundry, etc. |
 | `LifecycleStatus` | string | Active / Blocked / Uninstalled / Deleted |
 | `PublishedStatus` | string | Draft / Published |
-| `Owners` | dynamic | Can be null — use `isnull()` check |
+| `Owners` | dynamic | Can be null — use `isnull()` check. A value holding only the all-zeros GUID also means no real owner (book, Appendix D); the queries in this module test only null and empty, so their no-owner counts can be understated |
 | `EntraAgentID` | string | Object id of the agent identity (a service principal). Empty if the agent has no agent identity in this tenant |
 | `EntraBlueprintID` | string | Id of the agent identity blueprint the agent derives from. Can be present while `EntraAgentID` is empty (blueprint only) |
 | `CreatedDateTime` | datetime | Agent creation timestamp |

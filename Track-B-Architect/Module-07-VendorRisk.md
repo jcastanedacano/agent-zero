@@ -198,7 +198,9 @@ flowchart TB
 
 ### Step 1 — Audit existing external AI connections in your tenant
 
-Run this query to identify agents with external MCP servers already connected:
+Run this query to identify agents with external MCP servers already connected. `McpServers` captures only a subset of MCP connections (book, Appendix D); the full count filters `DeclaredTools` by `type == "RemoteMCPServer"`, so treat this result as a lower bound. `OwnerDisplay` tests only null and empty, not an `Owners` value that holds only the all-zeros GUID.
+
+Run the query:
 
 ```kql
 // Query 1: Agent inventory with MCP server connections (from AgentsInfo)

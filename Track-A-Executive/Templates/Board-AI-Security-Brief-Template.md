@@ -34,7 +34,8 @@
 
 | Metric | Value | Change vs. last quarter |
 |--------|-------|------------------------|
-| Total AI agents in tenant | | |
+| Catalog records in `AgentsInfo` (not all are agents) | | |
+| Agents with declared tools (`DeclaredTools` not empty) | | |
 | Agents without approved owner | | |
 | Agents without Entra identity | | |
 | External AI vendors connected | | |
@@ -153,9 +154,11 @@ Certification status: ☐ Pursuing ☐ Not applicable ☐ Certified (expires: [D
 
 | Metric | Definition | Data source |
 |--------|-----------|-------------|
-| Agents without approved owner | `AgentsInfo` where `Owners` is null or empty | Defender XDR Advanced Hunting |
+| Catalog records in `AgentsInfo` | Distinct `AgentId` in `AgentsInfo`. Includes catalog entries without agentic behavior, so do not report it as the number of agents | Defender XDR Advanced Hunting |
+| Agents with declared tools | Distinct `AgentId` in `AgentsInfo` where `DeclaredTools` is not empty. This is the figure that describes real agents; do not add it to the catalog count | Defender XDR Advanced Hunting |
+| Agents without approved owner | `AgentsInfo` where `Owners` is null, empty, or holds only the all-zeros GUID (an all-zeros owner is not a real owner) | Defender XDR Advanced Hunting |
 | Agents without Entra identity | `AgentsInfo` where `EntraAgentID` and `EntraBlueprintID` are both empty (report blueprint-only agents separately) | Defender XDR Advanced Hunting |
-| External AI vendors connected | `AgentsInfo` where `McpServers` count > 0, distinct vendor domains | Defender XDR Advanced Hunting |
+| External AI vendors connected | Distinct vendor domains in `McpServers` and in the `DeclaredTools` entries of type `RemoteMCPServer`. `McpServers` alone captures only a subset of MCP connections, so a count from it alone is a lower bound | Defender XDR Advanced Hunting |
 | Shadow AI agents | Agents without owner AND without any Entra identity (no agent identity, no blueprint) | Defender XDR Advanced Hunting |
 | AI-related incidents | `SecurityIncident` where Title contains agent/copilot/AI | Microsoft Sentinel |
 | Time to detect jailbreak | Minutes from a message flagged `JailbreakDetected` in `CopilotActivity` to `SecurityIncident` created | Microsoft Sentinel |

@@ -36,7 +36,8 @@
 
 | Métrica | Valor | Cambio frente al trimestre anterior |
 |---------|-------|-------------------------------------|
-| Total de agentes de IA en el tenant | | |
+| Registros de catálogo en `AgentsInfo` (no todos son agentes) | | |
+| Agentes con herramientas declaradas (`DeclaredTools` no vacío) | | |
 | Agentes sin dueño aprobado | | |
 | Agentes sin identidad de Entra | | |
 | Proveedores externos de IA conectados | | |
@@ -155,9 +156,11 @@ Estado de la certificación: ☐ En curso ☐ No aplica ☐ Certificada (caduca:
 
 | Métrica | Definición | Fuente de datos |
 |---------|-----------|-----------------|
-| Agentes sin dueño aprobado | `AgentsInfo` donde `Owners` es nulo o está vacío | Defender XDR Advanced Hunting |
+| Registros de catálogo en `AgentsInfo` | `AgentId` distintos en `AgentsInfo`. Incluye entradas de catálogo sin comportamiento agéntico, así que no se informa como el número de agentes | Defender XDR Advanced Hunting |
+| Agentes con herramientas declaradas | `AgentId` distintos en `AgentsInfo` donde `DeclaredTools` no está vacío. Es la cifra que describe agentes reales; no se suma a la de catálogo | Defender XDR Advanced Hunting |
+| Agentes sin dueño aprobado | `AgentsInfo` donde `Owners` es nulo, está vacío o contiene solo el GUID de ceros (un dueño de ceros no es un dueño real) | Defender XDR Advanced Hunting |
 | Agentes sin identidad de Entra | `AgentsInfo` donde `EntraAgentID` y `EntraBlueprintID` están ambos vacíos (informe aparte de los agentes que solo tienen blueprint) | Defender XDR Advanced Hunting |
-| Proveedores externos de IA conectados | `AgentsInfo` donde el recuento de `McpServers` es > 0, con dominios de proveedor distintos | Defender XDR Advanced Hunting |
+| Proveedores externos de IA conectados | Dominios de proveedor distintos en `McpServers` y en las entradas de `DeclaredTools` de tipo `RemoteMCPServer`. `McpServers` por sí solo captura únicamente un subconjunto de conexiones MCP, así que un recuento hecho solo con él es un mínimo | Defender XDR Advanced Hunting |
 | Agentes de Shadow AI | Agentes sin dueño Y sin ninguna identidad de Entra (ni identidad de agente ni blueprint) | Defender XDR Advanced Hunting |
 | Incidentes relacionados con IA | `SecurityIncident` donde el título contiene agent/copilot/AI | Microsoft Sentinel |
 | Tiempo hasta detectar un jailbreak | Minutos desde un mensaje marcado como `JailbreakDetected` en `CopilotActivity` hasta la creación del `SecurityIncident` | Microsoft Sentinel |
