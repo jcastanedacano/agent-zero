@@ -38,8 +38,10 @@ ms_roles: []           # required Entra ID roles
 effort_hours: {n}
 
 # --- Universal Skill Format security manifest (OWASP AST10) ---
-# Required for enterprise skill registries and cross-platform portability.
-# Addresses AST01 (malicious skills), AST04 (insecure metadata), AST08 (poor scanning),
+# Target format for enterprise skill registries and cross-platform portability.
+# None of the 30 skills in this repository carries these fields yet; scan_status and
+# content_hash must come from a real scan, so they are not filled in.
+# Intended to address AST01 (malicious skills), AST04 (insecure metadata), AST08 (poor scanning),
 # and AST10 (cross-platform reuse) from the OWASP Agentic Skills Top 10 (2026).
 risk_tier: {low|medium|high|critical}  # Blast radius classification
 permissions:
@@ -70,7 +72,7 @@ signature: {base64-sig}                # Optional: signing key for provenance
 
 ### deny_write defaults
 
-All skills **must** include `deny_write` for at minimum:
+A skill that carries the manifest must include `deny_write` for at minimum:
 - `.claude/settings.json` — prevents hook injection (AST02 supply chain vector)
 - `SOUL.md` / `MEMORY.md` — prevents persistent instruction backdoors (AST01 malicious skill pattern)
 
