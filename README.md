@@ -259,7 +259,7 @@ agent-zero/
 │   └── P05-Jailbreak-Detection.kql              ← Q7 LPCI + Q8 agentic ransomware chain + Q10 XPIA flagged by the platform
 ├── skills/                          ← 30 agent skills (agentskills.io format, ATLAS + NIST mapped)
 │   ├── README.md                    ← how the five pillars hand over to each other (flow diagram)
-│   ├── SCHEMA.md                    ← Universal Skill Format security manifest (OWASP AST04/AST10)
+│   ├── SCHEMA.md                    ← Universal Skill Format security manifest, defined but not yet applied to the 30 skills (OWASP AST04/AST10)
 │   ├── discover/   (6 skills)
 │   ├── govern/     (7 skills)
 │   ├── secure/     (5 skills)
