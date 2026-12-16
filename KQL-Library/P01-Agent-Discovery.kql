@@ -29,6 +29,8 @@
 //       Counts are DISTINCT agents (dcountif on AgentId), not snapshot rows: AgentsInfo stores a snapshot
 //       per agent per day, and countif reported 9195 "no identity" rows for 336 agents on a validated tenant.
 //       RiskRank orders High, Medium, Low (a plain string sort gives High, Low, Medium).
+//       WithoutOwner tests only a null or empty Owners. The book (Appendix D) also counts an Owners value that holds
+//       only the all-zeros GUID as no real owner, so this count can be understated.
 //       RiskLevel here is a triage heuristic from ownership and identity. It is not the AI agent posture risk
 //       that Microsoft Defender calculates (Preview, July 2026), which is reviewed in Assets > AI agents.
 //       NoEntraIdentity means AgentsInfo records neither an agent identity nor a blueprint. It does not always mean
@@ -61,6 +63,8 @@ AgentsInfo
 // Q2: Shadow AI — Agents Without Owner or Entra Identity
 // Use: Identify agents operating without formal registration or assigned ownership
 // Note: Owners can be null (third-party/external agents) or empty array
+//       The filter below does not test for an Owners value that holds only the all-zeros GUID, which the book
+//       (Appendix D) treats as no real owner, so the list can miss such agents.
 //       IdentityState uses the same three states as Q1. Blueprint-only agents are listed on
 //       purpose (they still have no agent identity here) but are not called "identity laundering".
 //       Q2 lists registered agents. An AI app that nobody registered, such as a third-party app people use from the
@@ -113,6 +117,8 @@ AgentsInfo
 // Replaces an earlier CloudAppEvents query (ActionType "AgentProcessDetected") that was never confirmed on a live tenant.
 // Note: the same product can appear more than once (one AgentId per installation or profile). McpServers holds
 //      one JSON string per server (name, type, endpoint): review the endpoints, they are third-party services.
+//      McpServers captures only a subset of MCP connections (book, Appendix D): the full count filters DeclaredTools
+//      by type == "RemoteMCPServer". Treat the count here as a lower bound.
 // -----------------------------------------------------------------------------
 AgentsInfo
 | where Timestamp > ago(7d)
