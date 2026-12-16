@@ -1,6 +1,6 @@
 // =============================================================================
 // P05 — DETECT & RESPOND
-// Agentic AI Security Labs | KQL Library
+// Agent Zero Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: CopilotActivity, CloudAppEvents, OfficeActivity, MicrosoftPurviewInformationProtection, SecurityIncident, AuditLogs
 // Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)

@@ -1,6 +1,6 @@
 // =============================================================================
 // P04 — PROTECT DATA
-// Agentic AI Security Labs | KQL Library
+// Agent Zero Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: CloudAppEvents, MicrosoftPurviewInformationProtection, OfficeActivity, CopilotActivity
 // Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)

@@ -4,7 +4,7 @@
 **Assessment date:** [DATE]  
 **Completed by:** [NAME / ROLE]  
 **Reviewer:** [NAME / ROLE]  
-**Framework version:** Agentic AI Security Labs v1.0
+**Framework version:** Agent Zero Labs v1.0
 
 ---
 

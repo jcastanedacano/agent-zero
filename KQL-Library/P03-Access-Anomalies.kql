@@ -1,6 +1,6 @@
 // =============================================================================
 // P03 — SECURE ACCESS
-// Agentic AI Security Labs | KQL Library
+// Agent Zero Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: CloudAppEvents, EntraIdSpnSignInEvents, AuditLogs, AgentsInfo, BehaviorInfo, AADAgentRiskEvents, AzureDiagnostics
 // Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)

@@ -1,6 +1,6 @@
 // =============================================================================
 // P02 — GOVERN & CONTROL
-// Agentic AI Security Labs | KQL Library
+// Agent Zero Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: AgentsInfo, AuditLogs, CloudAppEvents, PowerPlatformAdminActivity
 // Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)
