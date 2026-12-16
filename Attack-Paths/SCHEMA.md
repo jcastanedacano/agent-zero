@@ -45,7 +45,7 @@ no exploitation commands.
 | `limitations` | When the path yields full access, when only partial, and what blocks it |
 | `detection` | Where to look: `library` (existing queries in this repository) and `gaps` (what has no query yet) |
 | `references` | Primary documentation and research |
-| `frameworks` | `attack` (MITRE ATT&CK), `atlas` (MITRE ATLAS) and `owasp` (Agentic Top 10 `ASI`, LLM Top 10 `LLM`) ids, checked against the source |
+| `frameworks` | `attack` (MITRE ATT&CK), `atlas` (MITRE ATLAS) and `owasp` (Agentic Top 10 `ASI`, LLM Top 10 `LLM`) ids, checked against the source. LLM ids carry the edition year; the numbering changes between editions, so check each id against the edition named |
 
 ## `validation`
 

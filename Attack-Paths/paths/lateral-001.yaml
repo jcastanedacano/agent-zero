@@ -62,6 +62,7 @@ references:
   - https://claude.com/blog/zero-trust-for-ai-agents (Anthropic, "Zero Trust for AI agents", 2026-05-27, lists multi-agent coordination among its security considerations)
 
 frameworks:
+  # ATT&CK mapping is approximate and was not checked against the ATT&CK source; no technique here describes the path exactly.
   attack:
     - T1210
 validation:

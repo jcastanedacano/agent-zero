@@ -83,6 +83,7 @@ detection:
 frameworks:
   atlas:
     - AML.T0051
+    - AML.T0080.000
   owasp:
     - ASI06
 validation:

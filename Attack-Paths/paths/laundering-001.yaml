@@ -61,6 +61,7 @@ detection:
     - "Not verified for this path: whether CloudAppEvents' AccountType field reliably distinguishes delegated-as-user automation from genuine interactive use in this repository's own validation tenant."
     - "No KQL-Library query reads CloudAppEvents.OAuthAppId, joins to Microsoft Graph activity logs, or joins to SignInLogs/AADServicePrincipalSignInLogs for per-request client attribution on a delegated action. A sign-in-log join is only a heuristic (token reuse without a new sign-in, shared join values across clients, and AADServicePrincipalSignInLogs covering app-only rather than delegated sign-ins all limit it); which source actually works best for this pattern has not been tested against real data."
 frameworks:
+  # ATT&CK mapping is approximate and was not checked against the ATT&CK source; no technique here describes the path exactly.
   attack: [T1036]
 validation:
   status: documented
