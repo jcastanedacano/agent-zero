@@ -438,7 +438,8 @@ AgentsWithDiscovery
 // -----------------------------------------------------------------------------
 // Q9: Algorithmic Payload Decomposition — Multi-Turn Fragment Correlation (PT0200)
 // Use: Detect injection payloads fragmented across multiple prompts within a
-//      session. Individual fragments score below Q1 thresholds and evade
+//      session. Individual fragments can each stay under the alert threshold
+//      of a single-turn rule (Q7 alerts from a score of 2) and evade
 //      single-turn scanners; only when correlated across turns does the full
 //      malicious instruction appear. Detection strategy: score each prompt in
 //      a session, then sum session-level scores across a short window.
@@ -487,8 +488,8 @@ let PromptScores = CloudAppEvents
     | where FragmentScore >= 1  // Include low-score individual turns
     | project TimeGenerated, AccountDisplayName, AgentId, SessionId, TurnIndex, FragmentScore,
         PromptPreview = substring(tostring(RawEventData["UserPrompt"]), 0, 200);
-// Aggregate per session: individual turns are below Q1 threshold (< 2),
-// but cumulative session score reveals decomposed payload
+// Aggregate per session: a single fragment usually scores 1 or 2 and is kept from a score of 1;
+// only the session sum (4 or more across at least 2 turns) raises the alert
 PromptScores
 | summarize
     SessionFragmentScore = sum(FragmentScore),

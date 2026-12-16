@@ -44,7 +44,7 @@ graph:
       label: Splits the payload across turns
     - from: fragmentos
       to: agente
-      label: Each turn scores below Q1's threshold
+      label: Each turn stays below a single-turn alert threshold
     - from: agente
       to: resultado
       label: Cumulative session score reveals it
