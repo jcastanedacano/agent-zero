@@ -51,7 +51,7 @@ By the end of this module, participants will be able to map Microsoft AI agent d
    |-----------|-----------------|------------------|
    | AI / ICT inventory (all frameworks) | Defender AI Agent Inventory + Agent 365 Registry | Defender XDR → AI Agents |
    | Compliance assessment (EU AI Act, ISO 42001, NIST AI RMF) | **Microsoft Purview Compliance Manager** — premium templates for all 3 frameworks | Purview compliance portal → Compliance Manager |
-   | Human oversight (EU Act Art. 14, DORA Art. 5, NIST MAP-3.5) | Copilot Studio approval flow + Tiered Autonomy | Module 02 of this track |
+   | Human oversight (EU Act Art. 14, DORA Art. 5, NIST MAP-3.5) | Admin approval of published agents (Requests) + Tiered Autonomy | Module 02 of this track |
    | Transparency to users (EU Act Art. 50) | Copilot Studio — agent identity disclosure | Agent Builder settings |
    | Incident logging (EU Act Art. 12, DORA Art. 10/19, ISO 9.1) | Microsoft Purview Audit | Purview compliance portal |
    | Risk assessment documentation (ISO 6.1, DORA Art. 6) | Gap Assessment Template (this repo) — doubles as ECB action plan foundation | Track B Templates |

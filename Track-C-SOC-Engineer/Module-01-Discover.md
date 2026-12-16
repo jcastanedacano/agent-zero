@@ -300,6 +300,6 @@ Add to your [Incident Response Playbook Template](./Templates/Incident-Response-
 
 ## Connection to Module 02
 
-You now have a list of agents — some with owners, many without. The next module focuses on governance: configuring Entra Agent ID for proper identity, setting up the Copilot Studio approval flow, and using KQL to detect agents that bypassed governance controls entirely.
+You now have a list of agents — some with owners, many without. The next module focuses on governance: configuring Entra Agent ID for proper identity, operating the admin approval queue for published agents (Requests), and using KQL to detect agents that bypassed governance controls entirely.
 
 → [Module 02 — Govern & Control](./Module-02-Govern.md)

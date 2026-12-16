@@ -24,7 +24,7 @@ Every domain maps to named, configurable Microsoft controls. Expand a domain to 
 
 
 - Entra Agent ID
-- Copilot Studio governance + approval flow
+- Copilot Studio governance + admin approval of published agents
 - Foundry RBAC + API controls
 - Power Platform DLP
 - Tiered Autonomy (Logic Apps playbook tiers)

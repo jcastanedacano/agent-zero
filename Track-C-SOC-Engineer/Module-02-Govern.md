@@ -19,7 +19,7 @@ At the end of this module, you will be able to configure Entra Agent ID with lif
 |------|----------|------|
 | 15 min | Entra Agent ID: schema, lifecycle states, difference from service principals | Explanation |
 | 10 min | Power Platform DLP: connector classification — Business / Non-business / Blocked | Explanation |
-| 55 min | Lab: Agent ID + DLP + approval flow + governance gap KQL | Lab |
+| 55 min | Lab: Agent ID + DLP + admin approval queue + governance gap KQL | Lab |
 | 10 min | Results review + playbook section 2 documentation | Discussion |
 
 ---

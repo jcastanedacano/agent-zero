@@ -56,7 +56,7 @@ This document is the primary deliverable of the Track B workshop. Share it with 
 |----------|--------|
 | Are agents registered with Entra Agent ID? | ☐ All ☐ Some ☐ None |
 | Is there an approval process before agents go to production? | ☐ Yes ☐ No ☐ Informal |
-| Is Copilot Studio agent approval flow enabled? | ☐ Yes / ☐ No |
+| Is admin approval of agents published to the organization in place (Requests queue reviewed)? | ☐ Yes / ☐ No |
 | Do agents have a designated technical owner? | ☐ All ☐ Some ☐ None |
 | Is there a lifecycle process for decommissioning agents? | ☐ Yes / ☐ No / ☐ In progress |
 | Are Power Platform DLP policies configured for AI connectors? | ☐ Yes / ☐ No |

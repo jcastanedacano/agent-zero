@@ -22,7 +22,7 @@ By the end of this module, participants will be able to evaluate the governance 
 
 2. **Identity graph drift:** Agents accumulate permissions over time without review. An agent that starts with `Sites.Read.All` can end up with `Mail.ReadWrite` after several integrations. Without a permission review process, the agent's identity graph diverges from what was originally approved.
 
-3. **Applicable Microsoft controls:** Entra Agent ID provides a dedicated, manageable identity per agent. The Copilot Studio approval flow controls publication. Foundry RBAC and API controls restrict what agents can do in Azure AI. Power Platform DLP classifies and blocks unauthorized connectors.
+3. **Applicable Microsoft controls:** Entra Agent ID provides a dedicated, manageable identity per agent. Publishing a Copilot Studio agent to the organization requires admin approval in the Microsoft 365 admin center (Agents > All agents > Requests). Agents shared directly from Agent Builder do not pass through that queue. Foundry RBAC and API controls restrict what agents can do in Azure AI. Power Platform DLP classifies and blocks unauthorized connectors.
 
 4. **Lifecycle as an active security control:** A decommissioned agent with active permissions is an attack vector. The offboarding process must include disabling the identity and removing its credentials, Entra permission removal, and closure of the Agent 365 registry entry.
 
