@@ -159,7 +159,7 @@ AgentsInfo
 | summarize arg_max(Timestamp, *) by AgentId
 | where isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
-| extend OwnerDisplay = iff(OwnersStr == "" or OwnersStr == "[]", "UNASSIGNED", OwnersStr)
+| extend OwnerDisplay = iff(isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0, "UNASSIGNED", OwnersStr)
 | extend IdentityState = iff(isnotempty(EntraBlueprintID), "BlueprintOnly", "NoEntraIdentity")
 | distinct AgentId, Name, Platform, OwnerDisplay, IdentityState, LifecycleStatus, PublishedStatus
 | extend RiskNote = iff(IdentityState == "NoEntraIdentity",

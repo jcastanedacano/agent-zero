@@ -179,7 +179,7 @@ AgentsInfo
 | where Timestamp > ago(1d)
 | where CreatedDateTime > ago(1d)
 | summarize arg_max(Timestamp, *) by AgentId
-| extend OwnerDisplay = iff(isnull(Owners) or array_length(Owners) == 0, "UNASSIGNED", tostring(Owners))
+| extend OwnerDisplay = iff(isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0, "UNASSIGNED", tostring(Owners))
 | project
     AgentId,
     Name,
@@ -214,7 +214,7 @@ AgentsInfo
 | extend McpServerCount = iff(isnull(McpServers), 0, array_length(McpServers))
 | extend DeclaredToolCount = iff(isnull(DeclaredTools), 0, array_length(DeclaredTools))
 | where McpServerCount > 0 or DeclaredToolCount > 10
-| extend OwnerDisplay = iff(isnull(Owners) or array_length(Owners) == 0, "UNASSIGNED", tostring(Owners))
+| extend OwnerDisplay = iff(isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0, "UNASSIGNED", tostring(Owners))
 | extend RiskSignal = case(
     McpServerCount > 0 and DeclaredToolCount > 10, "High — external MCP + large toolset",
     McpServerCount > 0, "Medium — external MCP server(s) declared",

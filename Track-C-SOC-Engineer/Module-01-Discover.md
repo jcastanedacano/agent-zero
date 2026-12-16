@@ -224,7 +224,7 @@ AgentsInfo
 | where Timestamp > ago(1d)
 | where CreatedDateTime > ago(1d)
 | summarize arg_max(Timestamp, *) by AgentId
-| extend OwnerDisplay = iff(isnull(Owners) or array_length(Owners) == 0, "UNASSIGNED", tostring(Owners))
+| extend OwnerDisplay = iff(isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0, "UNASSIGNED", tostring(Owners))
 | project
     AgentId,
     Name,
