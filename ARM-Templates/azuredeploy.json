@@ -2,8 +2,8 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "Deploys a Microsoft Sentinel workspace pre-configured for Agentic AI Security Labs (Track B and Track C).",
-    "author": "Microsoft Agentic Security Labs"
+    "description": "Deploys a Microsoft Sentinel workspace pre-configured for Agent Zero Labs (Track B and Track C).",
+    "author": "Jorge Castañeda (Agent Zero Labs)"
   },
   "parameters": {
     "workspaceName": {
