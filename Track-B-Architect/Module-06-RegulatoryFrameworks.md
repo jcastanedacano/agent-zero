@@ -119,7 +119,7 @@ Read it top to bottom; the first question that matches decides the tier.
 | Art. 10 | Data governance — training data quality | Microsoft Foundry data lineage |
 | Art. 11 | Technical documentation | Agent 365 Registry + architecture docs |
 | Art. 12 | Record keeping (logs, audit trail) | Purview Audit (immutable, 1–10 years) |
-| Art. 13 | Transparency — users must know they interact with AI | Copilot Studio disclosure settings |
+| Art. 13 | Transparency and information to deployers: the provider supplies instructions for use so that deployers can interpret the output (a provider obligation; disclosure to users is Art. 50) | Agent 365 Registry + provider documentation |
 | Art. 14 | Human oversight — must be able to override | Tiered Autonomy + Logic App revocation |
 | Art. 17 | Quality management system | ISO 42001 management system |
 
