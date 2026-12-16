@@ -19,6 +19,8 @@ no exploitation commands.
 | `entra` | Microsoft Entra ID and Microsoft Graph application permissions and directory roles |
 | `rbac` | Azure role-based access control on resources |
 
+The three areas above are the original set. Later paths use a short subject name in place of an area (`jailbreak`, `mcp`, `pim` and others): the prefix is not an enum and must stay unique with its number.
+
 ## Required fields
 
 | Field | Type | Meaning |
@@ -28,7 +30,7 @@ no exploitation commands.
 | `category` | enum | `excessive-agency`, `self-escalation`, `credential-access`, `principal-access`, `prompt-injection`, `model-extraction`, `capability-disclosure`, `goal-hijacking`, `ungoverned-deployment`, `agentic-ransomware`, `membership-inference`, `model-inversion`, `identity-laundering`, `privilege-escalation` or `identity-takeover` |
 | `severity` | enum | `critical`, `high`, `medium` or `low` |
 | `surface` | enum | Where the path lives: `agent-tool`, `agent-identity`, `agent-content`, `agent-conversation`, `agent-lifecycle`, `model-endpoint`, `directory`, `azure-resource`, `delegated-access` or `pim-activation` |
-| `platform` | list | Microsoft services involved (`foundry`, `entra`, `graph`, `azure-rbac`, `sharepoint`) |
+| `platform` | list | Microsoft services involved. Values in use: `foundry`, `graph`, `entra-agent-id`, `copilot-studio`, `sharepoint`, `m365-copilot`, `entra`, `agent-builder`, `purview`, `azure-rbac`, `langflow`, `key-vault`, `power-platform`. Use an existing value before adding a new one |
 | `permissions.required` | list of `{permission, resourceConstraints}` | The minimum the abusing principal needs |
 | `description` | string | How the abuse works and what it yields |
 | `recommendation` | string (multi-line) | How to prevent it and how to detect it |
@@ -43,7 +45,7 @@ no exploitation commands.
 | `permissions.additional` | Read or list permissions that help discovery and could come from a separate principal |
 | `prerequisites` | What must exist in the tenant for the path to work |
 | `limitations` | When the path yields full access, when only partial, and what blocks it |
-| `detection` | Where to look: `library` (existing queries in this repository) and `gaps` (what has no query yet) |
+| `detection` | Where to look: `library` (existing queries in this repository) and `gaps` (what has no query yet). Optional `suggestedRule` (`name`, `severity`, `frequency`): a proposed analytics rule that does not exist in this repository yet |
 | `references` | Primary documentation and research |
 | `frameworks` | `attack` (MITRE ATT&CK), `atlas` (MITRE ATLAS) and `owasp` (Agentic Top 10 `ASI`, LLM Top 10 `LLM`) ids, checked against the source. LLM ids carry the edition year; the numbering changes between editions, so check each id against the edition named |
 

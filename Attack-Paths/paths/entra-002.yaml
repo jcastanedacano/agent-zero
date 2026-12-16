@@ -23,7 +23,7 @@ graph:
   nodes:
     - id: actor
       label: Service principal with AppRoleAssignment.ReadWrite.All
-      sub: null
+      sub: Holds the permission on its own application
       type: attacker
     - id: role
       label: Any application role

@@ -84,7 +84,7 @@ lab:
     - Azure CLI with the Bicep tooling (bundled since CLI 2.20) and the container-instance extension (az extension add --name aci-preview, or Azure CLI 2.75+)
   safety:
     scope: A throwaway resource group in a test or demo subscription. Never target a resource group you cannot afford to have escalated into.
-    writes: Two user-assigned managed identities, two container instances and two role assignments, confined to the resource group the template is deployed into.
+    writes: Two user-assigned managed identities, two container instances and two role assignments from the template, plus a third role assignment (Owner on the vulnerable identity itself) that the guided attack creates, all confined to the resource group the template is deployed into.
     revert: Delete the resource group from your own session (not from inside either container); everything the template created goes with it (see teardown).
   architecture:
     summary: A Bicep template (Attack-Paths/labs/rbac-001/main.bicep) deploys two user-assigned managed identities into one resource group, both holding Role Based Access Control Administrator on it, each attached to its own Azure Container Instance running the Azure CLI. Only the hardened identity carries a condition.

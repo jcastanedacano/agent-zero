@@ -87,6 +87,7 @@ recommendation: |-
   Detection rule: No dedicated rule name in the workshop playbook. Detected with the P04 query (SharePointFileOperation without a sensitivity label).
 detection:
   library:
+    - P05-Q10
     - P04-Q3
   suggestedRule:
     name: SharePoint Content Indexed Without Sensitivity Label (Proposed)
