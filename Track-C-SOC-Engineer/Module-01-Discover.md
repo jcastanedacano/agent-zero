@@ -58,7 +58,7 @@ Defender AI Agent Inventory covers Copilot Studio, Microsoft Foundry, AWS Bedroc
 | `Platform` | string | Copilot Studio, Azure AI Foundry, etc. |
 | `LifecycleStatus` | string | Active / Blocked / Uninstalled / Deleted |
 | `PublishedStatus` | string | Draft / Published |
-| `Owners` | dynamic | Can be null — use `isnull()` check. A value holding only the all-zeros GUID also means no real owner (book, Appendix D); the queries in this module test only null and empty, so their no-owner counts can be understated |
+| `Owners` | dynamic | Can be null — use `isnull()` check. A value holding only the all-zeros GUID also means no real owner (book, Appendix D); Step 1 and Step 2 exclude it with `set_difference` |
 | `EntraAgentID` | string | Object id of the agent identity (a service principal). Empty if the agent has no agent identity in this tenant |
 | `EntraBlueprintID` | string | Id of the agent identity blueprint the agent derives from. Can be present while `EntraAgentID` is empty (blueprint only) |
 | `CreatedDateTime` | datetime | Agent creation timestamp |
@@ -86,7 +86,7 @@ AgentsInfo
 | summarize
     LastSeen = max(Timestamp),
     AgentCount = dcount(AgentId),
-    WithoutOwner = dcountif(AgentId, isnull(Owners) or array_length(Owners) == 0),
+    WithoutOwner = dcountif(AgentId, isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0),
     NoEntraIdentity = dcountif(AgentId, isempty(EntraAgentID) and isempty(EntraBlueprintID)),
     BlueprintOnly = dcountif(AgentId, isempty(EntraAgentID) and isnotempty(EntraBlueprintID))
     by Platform, LifecycleStatus, PublishedStatus, Name
@@ -148,12 +148,13 @@ flowchart TB
 AgentsInfo
 | where Timestamp > ago(30d)
 | summarize arg_max(Timestamp, *) by AgentId
-| where isnull(Owners) or array_length(Owners) == 0
+| extend RealOwners = iff(isnull(Owners), 0, array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))))
+| where RealOwners == 0
     or isempty(EntraAgentID)
 | extend OwnersStr = tostring(Owners)
-| distinct AgentId, Name, Platform, CreatedDateTime, OwnersStr, EntraAgentID, EntraBlueprintID
-| extend OwnerDisplay = iff(OwnersStr == '' or OwnersStr == '[]', 'UNASSIGNED', OwnersStr)
-| extend NoOwner = (OwnersStr == "" or OwnersStr == "[]")
+| distinct AgentId, Name, Platform, CreatedDateTime, OwnersStr, RealOwners, EntraAgentID, EntraBlueprintID
+| extend OwnerDisplay = iff(RealOwners == 0, 'UNASSIGNED', OwnersStr)
+| extend NoOwner = (RealOwners == 0)
 | extend IdentityState = case(
     isnotempty(EntraAgentID), "AgentIdentity",
     isnotempty(EntraBlueprintID), "BlueprintOnly",
@@ -177,7 +178,7 @@ AgentsInfo
 
 **Expected output:** List of agents lacking an owner or an agent identity, each with an `IdentityState` (`NoEntraIdentity`, `BlueprintOnly`, or `AgentIdentity`) and a `RiskSignal`. Shadow AI is the `NoEntraIdentity` rows without an owner: operating without formal registration or ownership.
 
-**Note:** `Owners` is a dynamic field that can be null (third-party or external agents) or an empty array. The null check `isnull(Owners) or array_length(Owners) == 0` is required to capture both cases.
+**Note:** `Owners` is a dynamic field that can be null (third-party or external agents) or an empty array, and an owner of all zeros (`00000000-0000-0000-0000-000000000000`) is not a real owner. `RealOwners` counts what is left after removing it, so `RealOwners == 0` captures all three cases. The all-zeros exclusion (`set_difference` over `parse_json(tostring(Owners))`) is NOT VERIFIED: it was not run on a tenant, so check that `RealOwners` matches your expectation on a few agents before relying on it.
 
 **Shadow AI by usage.** This step finds agents that are registered without an owner. An AI app that nobody registered is not in `AgentsInfo` at all: P01-Q7 reads `CopilotActivity` for the AI applications people actually use, including third-party apps seen through network or browser DLP (Google Gemini on the validation workspace: 85 interactions, 1 user). Not verified for Copilot Studio agents and registered custom apps: the validation workspace has none.
 
@@ -251,7 +252,7 @@ AgentsInfo
 
 1. In Microsoft Sentinel → **Analytics** → **Create** → **Scheduled query rule**
 2. Name: `New Agent Without Owner or Entra Identity`
-3. Paste the query from Step 4; add filter: `| where isnull(Owners) or array_length(Owners) == 0 or (isempty(EntraAgentID) and isempty(EntraBlueprintID))` (blueprint-only agents are left to the Step 2 hunting query; alerting on each one would be noise)
+3. Paste the query from Step 4; add filter: `| where isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0 or (isempty(EntraAgentID) and isempty(EntraBlueprintID))` (blueprint-only agents are left to the Step 2 hunting query; alerting on each one would be noise)
 4. Frequency: Every 1 hour | Lookback: 1 day
 5. Severity: **Medium**
 6. Map entity: `AgentId` → Custom entity
