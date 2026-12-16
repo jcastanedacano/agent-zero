@@ -70,7 +70,7 @@ AI agents differ from traditional software in three ways that affect board risk 
 
 **Regulatory implication:** EU AI Act Article 9 requires a risk management system for high-risk AI systems. An undocumented agent used in a high-risk context cannot be covered by one.
 
-**Proposed control:** Copilot Studio approval flow + Conditional Access policy (estimated implementation: 2 weeks, no additional license cost).
+**Proposed control:** Admin approval of agents published to the organization (Requests queue) + Conditional Access policy (estimated implementation: 2 weeks, no additional license cost).
 
 ---
 
