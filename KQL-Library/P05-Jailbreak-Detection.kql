@@ -3,6 +3,7 @@
 // Agentic AI Security Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: CopilotActivity, CloudAppEvents, OfficeActivity, MicrosoftPurviewInformationProtection, SecurityIncident, AuditLogs
+// Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)
 // Re-run on 2026-10-05: Q1, Q3, Q4 and Q5 on a Sentinel workspace; Q2 and Q6 to Q9 in Advanced Hunting. Q2 and Q6 to Q9 have
 //      no source data on the validation tenant (no agent ActionTypes in CloudAppEvents) and are patterns.
 // =============================================================================

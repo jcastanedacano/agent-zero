@@ -3,6 +3,7 @@
 // Agentic AI Security Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: CloudAppEvents, MicrosoftPurviewInformationProtection, OfficeActivity, CopilotActivity
+// Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)
 // =============================================================================
 
 
