@@ -26,6 +26,17 @@ Paste queries directly into **Logs** or use as the basis for **Analytics Rules**
 ### Defender Advanced Hunting
 Most queries run unmodified in the Advanced Hunting interface. Tables exclusive to Sentinel (e.g., `MicrosoftPurviewInformationProtection`) require the Sentinel workspace.
 
+### Time column
+
+Learn's guidance ("Update Microsoft Sentinel content to use Advanced Hunting tables" and "Advanced hunting with Microsoft Sentinel data in Microsoft Defender portal"):
+
+- Defender XDR tables (`AgentsInfo`, `CloudAppEvents`, `BehaviorInfo`) have `Timestamp`. For new queries Learn recommends `Timestamp`.
+- In a Sentinel workspace, those tables arrive with `TimeGenerated`, which can differ from `Timestamp`: if the data reaches Log Analytics after 48 hours, `TimeGenerated` is set to the ingestion time. For the real event time, use `Timestamp`.
+- In Advanced Hunting with a Sentinel workspace connected, `TimeGenerated` returns the same value as the event time column, so it does not have to be replaced. Without a connected workspace it was not checked here.
+- Tables exclusive to Sentinel (`AuditLogs`, `OfficeActivity`, `CopilotActivity`, `MicrosoftPurviewInformationProtection`, `AzureDiagnostics`) use `TimeGenerated`.
+
+In this library, `AgentsInfo` and `BehaviorInfo` queries use `Timestamp`, the Sentinel-only tables use `TimeGenerated`, and the `CloudAppEvents` queries use `TimeGenerated` (they are written for a Sentinel workspace; in Advanced Hunting without a connected workspace, change it to `Timestamp`), except P02-Q5, which uses `Timestamp`. That difference is known and the query code was not changed. Queries that join `AgentsInfo` with `AuditLogs` (P03-Q10, Q12, Q13, Q14) use each table's own column.
+
 ---
 
 ## Required Permissions
