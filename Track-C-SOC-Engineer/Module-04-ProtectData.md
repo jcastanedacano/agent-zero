@@ -71,11 +71,7 @@ flowchart TD
 
 ### What `MicrosoftPurviewInformationProtection` captures
 
-This table is the most complete forensic source for agentic data incidents. It captures:
-- Label applied / changed / removed events
-- DLP policy match events (including AI interaction workload)
-- File access events with label context
-- eDiscovery and audit hold events
+This table holds label events (`Operation`, `LabelName`, `SensitivityLabelId`, `ObjectId`, `UserId`, `Workload`): label applied, changed or removed. DLP matches and file access are in `OfficeActivity` (see Step 3).
 
 Retention in the demo tenant: 90 days by default. In production, plan for 1-year minimum for regulated industries.
 

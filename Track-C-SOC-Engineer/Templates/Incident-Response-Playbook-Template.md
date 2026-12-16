@@ -60,7 +60,7 @@ Complete one section per module during the Track C workshop. Each section maps t
 | Control | Status | Notes |
 |---------|--------|-------|
 | Entra Agent ID (demo agent) | ☐ Created | App ID: |
-| Copilot Studio approval flow | ☐ Enabled | |
+| Admin approval of agents published to the organization (Requests, AI Administrator or Global Administrator) | ☐ Confirmed | |
 | Power Platform DLP policy | ☐ Created | Policy name: |
 
 ### Known Gaps — Agent Builder Bypass
