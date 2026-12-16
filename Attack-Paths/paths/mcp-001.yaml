@@ -68,6 +68,8 @@ references:
   - 'https://invariantlabs.ai/blog/mcp-security-notification (Invariant Labs, "MCP Security Notification: Tool Poisoning Attacks", 2025-04-01, includes the rug pull case)'
 
 frameworks:
+  atlas:
+    - AML.T0109
   owasp: [MCP03:2025]
   # Schema note: frameworks.owasp is documented for ASI/LLM-prefixed ids only; MCP03:2025 uses OWASP's separate MCP Top 10 project.
   # Flagged for a schema update rather than silently renamed to LLM03:2025, which is a different OWASP list (Supply Chain, not tool-trust drift).

@@ -99,6 +99,8 @@ detection:
 frameworks:
   atlas:
     - AML.T0051
+    - AML.T0051.001
+    - AML.T0099
 validation:
   status: not-verified
   date: 2026-10-22
