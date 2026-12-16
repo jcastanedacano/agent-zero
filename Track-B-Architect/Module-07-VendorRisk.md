@@ -198,7 +198,7 @@ flowchart TB
 
 ### Step 1 — Audit existing external AI connections in your tenant
 
-Run this query to identify agents with external MCP servers already connected. `McpServers` captures only a subset of MCP connections (book, Appendix D); the full count filters `DeclaredTools` by `type == "RemoteMCPServer"`, so treat this result as a lower bound. `OwnerDisplay` tests only null and empty, not an `Owners` value that holds only the all-zeros GUID.
+Run this query to identify agents with external MCP servers already connected. `McpServers` captures only a subset of MCP connections (book, Appendix D); the full count filters `DeclaredTools` by `type == "RemoteMCPServer"`, so treat this result as a lower bound. `OwnerDisplay` also ignores an `Owners` value that holds only the all-zeros GUID.
 
 Run the query:
 
@@ -209,7 +209,7 @@ AgentsInfo
 | summarize arg_max(Timestamp, *) by AgentId
 | where not(isnull(McpServers)) and array_length(McpServers) > 0
 | extend OwnersStr = tostring(Owners)
-| extend OwnerDisplay = iff(OwnersStr == "" or OwnersStr == "[]", "UNASSIGNED", OwnersStr)
+| extend OwnerDisplay = iff(isnull(Owners) or array_length(set_difference(parse_json(tostring(Owners)), dynamic(["00000000-0000-0000-0000-000000000000"]))) == 0, "UNASSIGNED", OwnersStr)
 | extend McpServerCount = array_length(McpServers)
 | project
     Name, Platform, OwnerDisplay, LifecycleStatus,
