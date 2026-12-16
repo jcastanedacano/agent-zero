@@ -24,7 +24,7 @@ By the end of this module, participants will be able to explain why access polic
 
 3. **Applicable Microsoft controls:** Entra CA for Agents enables policies specific to agent identities, through the Agents assignment. Entra ID Protection detects anomalous service principal behavior. PIM just-in-time limits the exposure window for elevated permissions. Defender for Cloud Apps audits connected application behavior.
 
-4. **Identity laundering as a risk vector:** An agent can operate under a human user's delegated identity, executing actions that appear in logs as performed by the person. Without a separate agent identity (Entra Agent ID), forensic traceability is impossible.
+4. **Identity laundering as a risk vector:** An agent can operate under a human user's delegated identity, executing actions that appear in logs as performed by the person. Without a separate agent identity (Entra Agent ID), forensic traceability is very difficult.
 
 ---
 

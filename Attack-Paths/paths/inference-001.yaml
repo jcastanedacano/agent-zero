@@ -53,7 +53,7 @@ lab:
   kind: tenant-exercise
   effects: modifies-resources
   title: Sixty questions about one record
-  objective: "Send a tight loop of near-duplicate queries about a single candidate record against a deployed model endpoint, see what the resource's own diagnostic logs can and cannot tell you about the attempt, then disable key authentication on the resource (disableLocalAuth) and repeat the identical loop with no API key, to confirm that the one control this path actually recommends removes the call path the vulnerable run used, rather than only being recommended."
+  objective: "Send a tight loop of near-duplicate queries about a single candidate record against a deployed model endpoint, see what the resource's own diagnostic logs can and cannot tell you about the attempt, then disable key authentication on the resource (disableLocalAuth) and repeat the identical loop with no API key, to check whether the one control this path recommends removes the key-only call path the vulnerable run used (the comparison was not run in this repository)."
   estimatedMinutes: 20
   costEstimate: "Low: 60 small Responses API calls against a demo deployment, plus 60 more against the same deployment once key authentication is disabled. Not measured otherwise."
   licenses:
@@ -107,7 +107,7 @@ lab:
   defend:
     prevent:
       - Disable key authentication on the resource (disableLocalAuth, or the Azure Policy that requires it) so Microsoft Entra ID is the only way in, the same control as extraction-001.
-      - "Once Entra ID is the only path in, scope the invoke role to the minimum identities that need it and apply a Conditional Access policy to them: as the hardened comparison in this lab shows, this is the concrete change that actually removes the unauthenticated-by-identity call path the vulnerable run used, not only a recommendation."
+      - "Once Entra ID is the only path in, scope the invoke role to the minimum identities that need it and apply a Conditional Access policy to them: the hardened comparison in this lab is designed to check that this removes the key-only call path the vulnerable run used, and that calls then become attributable to an identity; it was not run in this repository."
       - Rate-limit or alert on volume by caller using the resource's own diagnostic logs, since it is the only signal currently available for this call path, regardless of whether the volume turns out to be extraction, membership inference, or a legitimate heavy user.
     detect:
       queries:

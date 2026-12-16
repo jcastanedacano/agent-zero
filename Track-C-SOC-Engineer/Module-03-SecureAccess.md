@@ -71,7 +71,7 @@ Creating a separate CA policy for each agent instance is an antipattern that fai
 
 ### Identity laundering in the audit log
 
-When an agent acts under a user's identity (no Entra Agent ID, inherited permissions), the audit log records `"Alice performed action X"` — not the agent. This makes post-incident investigation impossible: you cannot distinguish user action from agent action in the log. Entra Agent ID + dedicated CA policy is the only way to create a separate audit trail for agent actions.
+When an agent acts under a user's identity (no Entra Agent ID, inherited permissions), the audit log records `"Alice performed action X"` — not the agent. This makes post-incident investigation much harder: you cannot distinguish user action from agent action in the log. Entra Agent ID + dedicated CA policy is the route this workshop uses to create a separate audit trail for agent actions.
 
 ---
 

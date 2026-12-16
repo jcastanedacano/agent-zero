@@ -103,7 +103,7 @@ frameworks:
 validation:
   status: documented
   date: 2026-10-21
-  notes: Workshop exercise of Track C, Module 06, run against a demo tenant. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
+  notes: Workshop exercise of Track C, Module 06, written for a demo tenant; not run in this repository. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
 
 lab:
   kind: tenant-exercise
