@@ -128,13 +128,14 @@ validation:
   status: observed-in-lab
   date: 2026-10-21
   notes: >-
-    Run end to end in a demo tenant: 50 requests, one per second, from Cloud Shell (Bash) to a GlobalStandard gpt-4.1-mini deployment through its Responses endpoint, authenticated with an API key.
+    The attack loop and the resource's diagnostic-log check were run in a demo tenant: 50 requests, one per second, from Cloud Shell (Bash) to a GlobalStandard gpt-4.1-mini deployment through its Responses endpoint, authenticated with an API key.
     The loop printed 26 responses with 200 and 24 with 429 (deployment quota). The resource's diagnostic logs (AzureDiagnostics, ResourceProvider MICROSOFT.COGNITIVESERVICES)
     recorded operation create-response with 26 results of 200 and 24 of 429 from a single caller IP, so throttled requests are counted.
     A second row (operation responses, no IP, no result, 26 entries) was not explained.
     A CloudAppEvents query for InvokeAgent and InferenceCall over 7 days returned 92 events, all with Application set to Microsoft 365 and none from Microsoft Foundry or Azure OpenAI,
     so the original verification query would have returned nothing for this script.
     The aggregated query in this file was assembled from columns and values seen separately and was not run as written.
+    The detection side was not reproduced: the CloudAppEvents verification query returns nothing for this call path, and the aggregated query in this file was not run as written.
     Not checked: the chat-completions route, key authentication disabled, an Entra bearer token (per-identity attribution), a second run, how long the logs take to arrive, any threshold other than 20.
 
 lab:

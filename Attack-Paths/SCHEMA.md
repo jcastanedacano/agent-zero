@@ -58,7 +58,7 @@ validation:
   notes: What was seen, where, and what was NOT checked.
 ```
 
-- `observed-in-lab`: reproduced end to end in a lab, with the evidence named.
+- `observed-in-lab`: reproduced in a lab, with the evidence named; whatever was not reproduced is listed under "Not checked" in the notes.
 - `documented`: described in Microsoft documentation or public research, not reproduced here.
 - `not-verified`: written from knowledge of the platform; nothing was run.
 
