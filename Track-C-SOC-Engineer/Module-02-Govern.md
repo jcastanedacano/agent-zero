@@ -99,7 +99,9 @@ Agents cannot complete interactive MFA, and Learn documents **Block** as the onl
 
 ## Lab
 
-### Step 1 — Create an Entra Agent ID for a demo agent
+### Step 1 — Create a demo agent application (a stand-in, not an agent identity)
+
+This step creates a plain app registration to stand in for an agent in the later exercises. It is not a Microsoft Entra Agent ID: agent identities are created from a blueprint (see the skill `govern-entra-agent-id`). A manifest tag does not turn an app registration into an agent identity.
 
 1. In **Entra ID** → **App registrations** → **New registration**
    - Name: `demo-sales-agent`
@@ -110,15 +112,8 @@ Agents cannot complete interactive MFA, and Learn documents **Block** as the onl
 4. Go to **API permissions** → **Add a permission** → **Microsoft Graph** → **Application permissions**
    - Add only: `Sites.Read.All`
    - Click **Grant admin consent**
-5. Under **Manifest**, add the following to mark this as an agent identity:
 
-```json
-"tags": ["agent365", "EntraAgentID"]
-```
-
-6. Save the manifest
-
-**Verify:** Go to **Agent 365 admin center** (M365 Admin Center → Agents → Registry) and confirm `demo-sales-agent` appears.
+**Verify:** Confirm that `Sites.Read.All` shows as granted. The application will not appear as an agent identity or in the Agent 365 registry, because it has no agent identity. To see an agent in the registry, follow the blueprint path in `govern-entra-agent-id`.
 
 ---
 
@@ -253,7 +248,7 @@ AuditLogs
 ## Section 2: Governance Gap Inventory
 
 ### Configuration Deployed
-- [ ] Entra Agent ID created for demo agent
+- [ ] Demo agent application created (a stand-in, not an agent identity)
 - [ ] Admin approval queue (Requests) reviewed by AI Administrator or Global Administrator role holders
 - [ ] Power Platform DLP policy: Agentic AI — Restrict External Connectors
 
