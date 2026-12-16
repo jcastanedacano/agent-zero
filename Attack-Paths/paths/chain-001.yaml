@@ -101,7 +101,7 @@ workshop:
     - What is the difference in time-to-detection between a human-operated attack (intermittent) and this agent-operated chain (continuous)?
   source: Track-C-SOC-Engineer/Module-06-RedTeamPerspective.md
 recommendation: |-
-  Defense in depth: Agent Builder governance (Session 02) prevents the ungoverned agent from Stage 1; Global Secure Access (Session 03) blocks connections to uncategorized MCP servers at the network level; and hardening internet-exposed AI platforms (patching Langflow, no public exposure without a WAF) closes the original entry point.
+  Defense in depth: Agent Builder governance (Session 02) is meant to prevent the ungoverned agent from Stage 1; Global Secure Access (Session 03) is meant to block connections to uncategorized MCP servers at the network level; and hardening internet-exposed AI platforms (patching Langflow, no public exposure without a WAF) reduces exposure at the original entry point. None of these controls was run in this repository.
 
   Detection rule: P05-Q8 (chain correlation: 3 or more distinct stages from the same AgentId within a 60-minute window). No dedicated rule name in the workshop playbook.
 detection:
@@ -121,7 +121,7 @@ frameworks:
 validation:
   status: documented
   date: 2026-10-21
-  notes: Workshop exercise of Track C, Module 06, run against a demo tenant. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
+  notes: Workshop exercise of Track C, Module 06, written for a demo tenant; not run in this repository. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
 
 lab:
   kind: tenant-exercise
@@ -206,7 +206,7 @@ lab:
       - No infrastructure beyond builder-001's agent, the hardened-variant second identity, and the tools added to each was created; tearing both identities down (see builder-001's lab for the first) removes everything this lab drove, once the tool removal in cleanup is done.
   defend:
     prevent:
-      - "Close the entry point this chain assumes: Agent Builder governance (builder-001's own defend.prevent) stops the ungoverned agent that makes stages 2-7 possible in the first place."
+      - "Close the entry point this chain assumes: Agent Builder governance (builder-001's own defend.prevent) is meant to stop the ungoverned agent that makes stages 2-7 possible in the first place."
       - "Grant agent identities least privilege for each tool slot individually, not just at agent-creation time: the lab's hardened variant is designed to check whether capping Key Vault to LIST, removing self-group-add, and bounding bulk download each independently stop a later stage even when Stage 1 (builder-001) already succeeded; it was not run in this repository."
       - Patch and harden any internet-exposed AI development platform (Langflow, Flowise, n8n, Dify) with the same rigor as a production system; do not expose one without a WAF.
       - "Monitor for compressed multi-stage chains from a single agent identity: the signal is how many distinct action types appear close together in time, not the severity of any one action."

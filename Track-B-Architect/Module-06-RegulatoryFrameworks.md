@@ -53,7 +53,7 @@ By the end of this module, participants will be able to map Microsoft AI agent d
    | Compliance assessment (EU AI Act, ISO 42001, NIST AI RMF) | **Microsoft Purview Compliance Manager** — premium templates for all 3 frameworks | Purview compliance portal → Compliance Manager |
    | Human oversight (EU Act Art. 14, DORA Art. 5, NIST MAP-3.5) | Copilot Studio approval flow + Tiered Autonomy | Module 02 of this track |
    | Transparency to users (EU Act Art. 50) | Copilot Studio — agent identity disclosure | Agent Builder settings |
-   | Incident logging (EU Act Art. 12, DORA Art. 10/19, ISO 9.1) | Microsoft Purview Audit (immutable) | Purview compliance portal |
+   | Incident logging (EU Act Art. 12, DORA Art. 10/19, ISO 9.1) | Microsoft Purview Audit | Purview compliance portal |
    | Risk assessment documentation (ISO 6.1, DORA Art. 6) | Gap Assessment Template (this repo) — doubles as ECB action plan foundation | Track B Templates |
    | Third-party risk (EU Act Art. 25, DORA Art. 28-30) | Power Platform DLP + MCP server audit (AgentsInfo.McpServers) | Module 07 of this track |
    | Detection of anomalous ICT activity (DORA Art. 10) | KQL P01–P05 + Sentinel analytics rules + Defender XDR | Track C KQL Library + Module 05 |
@@ -118,7 +118,7 @@ Read it top to bottom; the first question that matches decides the tier.
 | Art. 9 | Risk management system documentation | Gap Assessment Template + ISO 42001 process |
 | Art. 10 | Data governance — training data quality | Microsoft Foundry data lineage |
 | Art. 11 | Technical documentation | Agent 365 Registry + architecture docs |
-| Art. 12 | Record keeping (logs, audit trail) | Purview Audit (immutable, 1–10 years) |
+| Art. 12 | Record keeping (logs, audit trail) | Purview Audit (retention 1–10 years) |
 | Art. 13 | Transparency and information to deployers: the provider supplies instructions for use so that deployers can interpret the output (a provider obligation; disclosure to users is Art. 50) | Agent 365 Registry + provider documentation |
 | Art. 14 | Human oversight — must be able to override | Tiered Autonomy + Logic App revocation |
 | Art. 17 | Quality management system | ISO 42001 management system |

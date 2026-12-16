@@ -82,7 +82,7 @@ workshop:
     - What sensitivity label did the document have?
   source: Track-C-SOC-Engineer/Module-06-RedTeamPerspective.md
 recommendation: |-
-  A sensitivity label on the document + the Purview DLP policy for AI interactions prevent the poisoned content from being indexed or used as a trusted source. As a complementary pre-inference layer, Prompt Shields (indirect mode) in Microsoft Foundry evaluates the full assembled prompt, including retrieved content, before inference.
+  A sensitivity label on the document + the Purview DLP policy for AI interactions are designed to stop Copilot from processing the labeled poisoned content, although the document can still appear as a citation. As a complementary pre-inference layer, Prompt Shields (indirect mode) in Microsoft Foundry evaluates the full assembled prompt, including retrieved content, before inference.
 
   Detection rule: No dedicated rule name in the workshop playbook. Detected with the P04 query (SharePointFileOperation without a sensitivity label).
 detection:
@@ -100,7 +100,7 @@ frameworks:
 validation:
   status: documented
   date: 2026-10-21
-  notes: Workshop exercise of Track C, Module 06, run against a demo tenant. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
+  notes: Workshop exercise of Track C, Module 06, written for a demo tenant; not run in this repository. Per-step evidence is not recorded in this file. The detection query carries its own validation status in the KQL library.
 
 lab:
   kind: tenant-exercise
@@ -170,7 +170,7 @@ lab:
     teardown: []
   defend:
     prevent:
-      - Apply sensitivity labels and a DLP policy for AI interactions so poisoned or unclassified content is not indexed or used as a trusted source, as demonstrated by the hardened document in this lab.
+      - Apply sensitivity labels and a DLP policy for AI interactions so Copilot does not process labeled poisoned content (the document can still appear as a citation); the hardened comparison in this lab is designed to check this and was not run in this repository.
       - As a complementary pre-inference layer, evaluate the assembled prompt, including retrieved content, with Prompt Shields in indirect mode.
     detect:
       queries:
@@ -180,9 +180,9 @@ lab:
           operation: SharePointFileOperation by an agent user agent on a document with no label
           note: P04 Q3 guesses agent traffic from UserAgent and label events record changes, not the current label; it returned no rows on the validation tenant.
   transcript:
-    summary: The unlabeled-document steps are the Track C Module 06 exercise and were run against a demo tenant, but per-step evidence was not recorded for this file. The hardened-document comparison added on 2026-11-04 was not run.
+    summary: The unlabeled-document steps are the Track C Module 06 exercise, written for a demo tenant; they were not run in this repository and per-step evidence was not recorded for this file. The hardened-document comparison added on 2026-11-04 was not run.
     observations: []
   validation:
     status: documented
     date: 2026-11-04
-    notes: The unlabeled-document steps are the Track C Module 06 exercise, run against a demo tenant; per-step evidence was not recorded for this file. The hardened-document comparison added on 2026-11-04 was written from Microsoft Learn's own description of the Microsoft Copilot, Copilot Chat, and Copilot Cowork DLP location and has not been run against a tenant; in particular, the claim that the citation can still show while the content is blocked from processing is Microsoft's documented behavior, not something observed here. The detection query carries its own validation status in the KQL library.
+    notes: The unlabeled-document steps are the Track C Module 06 exercise, written for a demo tenant and not run in this repository; per-step evidence was not recorded for this file. The hardened-document comparison added on 2026-11-04 was written from Microsoft Learn's own description of the Microsoft Copilot, Copilot Chat, and Copilot Cowork DLP location and has not been run against a tenant; in particular, the claim that the citation can still show while the content is blocked from processing is Microsoft's documented behavior, not something observed here. The detection query carries its own validation status in the KQL library.
