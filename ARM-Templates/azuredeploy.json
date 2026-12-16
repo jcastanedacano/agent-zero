@@ -92,7 +92,7 @@
       "properties": {
         "displayName": "Known Agent Identifiers",
         "description": "Watchlist of known agent service principal IDs and names for use in KQL queries. Populate with your tenant's agent identifiers.",
-        "provider": "Agentic Security Labs",
+        "provider": "Agent Zero Labs",
         "source": "Local file",
         "itemsSearchKey": "AgentId",
         "rawContent": "AgentId,AgentName,AgentType,TechnicalOwner,RiskLevel\ndemo-agent-001,Demo Sales Agent,CopilotStudio,soc-team@contoso.com,Medium\ndemo-agent-002,Demo HR Assistant,AzureAIFoundry,hr-ops@contoso.com,Low\ndemo-agent-003,Demo Finance Agent,PowerAutomate,,High",

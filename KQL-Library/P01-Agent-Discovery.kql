@@ -1,6 +1,6 @@
 // =============================================================================
 // P01 — DISCOVER & PRIORITIZE
-// Agentic AI Security Labs | KQL Library
+// Agent Zero Labs | KQL Library
 // Target: Microsoft Sentinel / Defender Advanced Hunting
 // Tables: AgentsInfo, CloudAppEvents, OfficeActivity, MicrosoftPurviewInformationProtection, CopilotActivity
 // Time column: see README, 'Time column' (Timestamp for Defender XDR tables, TimeGenerated for Sentinel)
