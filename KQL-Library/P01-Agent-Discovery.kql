@@ -30,9 +30,9 @@
 //       per agent per day, and countif reported 9195 "no identity" rows for 336 agents on a validated tenant.
 //       RiskRank orders High, Medium, Low (a plain string sort gives High, Low, Medium).
 //       WithoutOwner counts a null Owners, an empty one, or one that holds only the all-zeros GUID, which the book
-//       (Appendix D) treats as no real owner. Changed Dec 2026 to ignore the all-zeros GUID: the earlier null and
-//       empty test was validated, the all-zeros exclusion is NOT VERIFIED (not run on a tenant; set_difference over
-//       parse_json(tostring(Owners)) is the part to check).
+//       (Appendix D) treats as no real owner. Changed Dec 2026 to ignore the all-zeros GUID. Validated live (Dec 2026,
+//       Advanced Hunting through Microsoft Graph runHuntingQuery): it compiles and runs. Of 632 agents (latest snapshot),
+//       620 have a null Owners and 5 hold only the all-zeros GUID, so the no-owner count goes from 620 to 625.
 //       RiskLevel here is a triage heuristic from ownership and identity. It is not the AI agent posture risk
 //       that Microsoft Defender calculates (Preview, July 2026), which is reviewed in Assets > AI agents.
 //       NoEntraIdentity means AgentsInfo records neither an agent identity nor a blueprint. It does not always mean
@@ -66,9 +66,9 @@ AgentsInfo
 // Use: Identify agents operating without formal registration or assigned ownership
 // Note: Owners can be null (third-party/external agents) or empty array
 //       RealOwners is the number of owners left after removing the all-zeros GUID, which the book (Appendix D)
-//       treats as no real owner. Changed Dec 2026: the earlier null and empty test was validated, the all-zeros
-//       exclusion is NOT VERIFIED (not run on a tenant; set_difference over parse_json(tostring(Owners)) is the
-//       part to check).
+//       treats as no real owner. Changed Dec 2026. Validated live (Dec 2026, Advanced Hunting through Microsoft
+//       Graph runHuntingQuery): it runs and returns 625 rows, all UNASSIGNED, 616 of them with no Entra identity
+//       (shadow AI). The same check on the earlier null and empty test gave 620 without a real owner.
 //       IdentityState uses the same three states as Q1. Blueprint-only agents are listed on
 //       purpose (they still have no agent identity here) but are not called "identity laundering".
 //       Q2 lists registered agents. An AI app that nobody registered, such as a third-party app people use from the
