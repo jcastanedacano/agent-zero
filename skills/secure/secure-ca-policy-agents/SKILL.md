@@ -131,7 +131,7 @@ A block policy for All agent identities that excludes the approved agents or blu
 
 ### Step 5 — Validate in report-only, then enforce
 
-Use the sign-in logs (Service principal sign-ins, Conditional Access tab) or Query 2 in `queries/`: the policy appears in `ConditionalAccessPolicies` with `reportOnlyFailure` or `reportOnlyNotApplied`. Learn's agent articles validate with report-only mode and policy impact; they do not describe the What If tool for agents. After a minimum of 7 days without unexpected failures:
+Use the sign-in logs (Service principal sign-ins, Conditional Access tab) or Query 2 in `queries/`: the policy appears in `ConditionalAccessPolicies` with `reportOnlyFailure` or `reportOnlyNotApplied`. For the agent user policy of Step 3, read **User sign-ins (non-interactive)** or Query 5 instead: an agent user's sign-ins are user sign-ins and never appear in the service principal log. Learn's agent articles validate with report-only mode and policy impact; they do not describe the What If tool for agents. After a minimum of 7 days without unexpected failures:
 
 ```http
 PATCH https://graph.microsoft.com/beta/identity/conditionalAccess/policies/{policy-id}
@@ -146,7 +146,7 @@ Content-Type: application/json
 
 ### Step 7 — Monitor
 
-Queries 1 to 3 in `queries/sentinel-ca-agents.kql`: the Conditional Access result per agent sign-in, which policies evaluated them, and the blocks.
+Queries 1 to 3 in `queries/sentinel-ca-agents.kql`: the Conditional Access result per agent sign-in, which policies evaluated them, and the blocks. Queries 4 and 5 give the first two for the sign-ins of agent users, which are in `AADNonInteractiveUserSignInLogs`.
 
 ## Where Conditional Access does not apply (Learn)
 
@@ -161,6 +161,7 @@ Not supported today: policies for all users do not include agent users; scoping 
 
 - [ ] A report-only policy blocks High agent risk for All agent identities, and a separate one for agent users
 - [ ] Query 2 shows the policy evaluating the agent sign-ins that request a token for a real resource
+- [ ] If an agent has an agent user, Query 5 shows the agent user policy evaluating that user's sign-ins
 - [ ] No user policy blocks an agent flow by accident
 - [ ] 7 days of report-only without unexpected `reportOnlyFailure`, then `enabled`
 - [ ] The playbook's `confirmCompromised` step has a policy behind it
@@ -169,5 +170,6 @@ Not supported today: policies for all users do not include agent users; scoping 
 ## Implementation notes
 
 - In the validation tenant the nine agent sign-ins in 30 days (a blueprint principal calling Microsoft Graph and an agent identity at the token exchange endpoint; October 2026 run in a Sentinel workspace) all show `ConditionalAccessStatus` notApplied, with the four agent policies listed as `notApplied` or `reportOnlyNotApplied`. That is the documented boundary above, not a fault in the policies: judge a policy on the rows that request a token for a real resource. A later Advanced Hunting run on December 3, 2026 found 10 agent sign-ins among 913 workload identity sign-ins; it is a different measurement from the nine, not a correction
+- An agent that has an agent user reaches its resources as that user, and those sign-ins are in `AADNonInteractiveUserSignInLogs`, not in the service principal log. In the validation tenant (Advanced Hunting, December 19, 2026) one agent user made 5,987 sign-ins in 30 days, against 11 agent identity sign-ins in the service principal log, all at the token exchange endpoint. The four agent policies appear in none of the agent user sign-ins, because they target agent identities; the 120 policies that do appear carry `notAppliedAgentIdUsers`, `reportOnlyNotAppliedAgentIdUsers` or `notEnabled`, so no policy applied to the agent user. Select agent users with `agentSubjectType`, not with `agentType`: only 618 of the 5,987 carry an agentic `agentType`
 - The agent condition is `agentIdRiskLevels`, not `signInRiskLevels`; the sign-in risk and service principal risk conditions belong to users and workload identities
 - Removed in this version, because it does not match Microsoft Learn or the tenant: the v1.0 endpoint and the string `"All"` (the property is a collection and exists in beta), `signInRiskLevels` as the agent condition, the "Blueprint-level" name for an all-agents policy, the What If steps for agents, the claim that `grantControls: mfa` is "silently invalid" and "appears active", the Entra ID P1 plus Workload ID Premium licensing for agents, and an inline query that read only the first evaluated policy
