@@ -1,9 +1,11 @@
 // skill: secure-ca-policy-agents
-// workspace: {workspace-name} | connectors: Microsoft Entra ID (AADServicePrincipalSignInLogs)
+// workspace: {workspace-name} | connectors: Microsoft Entra ID (AADServicePrincipalSignInLogs, AADNonInteractiveUserSignInLogs)
 // Validated on a Sentinel workspace (Oct 2026): the previous version of the skill carried a query inside SKILL.md, with no file, that read only the first policy
 // (ConditionalAccessPolicies[0]) and did not separate agents from the other service principals. The Agent column of AADServicePrincipalSignInLogs carries a JSON with agentType
 // (agenticAppInstance for an agent identity, agentIdentityBlueprintPrincipal for the blueprint principal). Q1 to Q3 compile and ran; the result from the
 // validation account is next to each query.
+// Q4 and Q5 read the sign-ins of the agent's user account (agent user). Those are user sign-ins: they are in AADNonInteractiveUserSignInLogs and Q1 to Q3 never see them.
+// Q4 and Q5 ran in Defender Advanced Hunting on December 19, 2026, not in the Sentinel workspace of the October run; the result is next to each query.
 
 // ── Query 1: Conditional Access result on agent sign-ins ────────────────────────────────────
 // Result on the validation account: 2 rows and 9 sign-ins in 30 days, all with ConditionalAccessStatus notApplied. They are the blueprint principal's token to
@@ -39,3 +41,32 @@ AADServicePrincipalSignInLogs
 | extend AgentType = tostring(parse_json(Agent).agentType)
 | project TimeGenerated, ServicePrincipalName, AppId, AgentType, ResourceDisplayName, ResultType, ResultDescription, IPAddress
 | order by TimeGenerated desc
+
+// ── Query 4: Conditional Access result on agent user sign-ins ───────────────────────────────
+// The filter is agentSubjectType (on whose behalf the token was requested), not agentType (who signed in): Learn says not to require one agentType when selecting
+// agent users, because the caller is often a Microsoft service acting for the agent user. The table repeats rows for the same sign-in, so it counts distinct Id.
+// Result on the validation tenant (Advanced Hunting, December 19, 2026): 4 rows and 5,987 sign-ins in 30 days from one agent user, all with ConditionalAccessStatus
+// notApplied and none blocked. Only 618 carry agentType agenticAppInstance: the agentType filter of Q1 would miss the other 5,369.
+let lookback = 30d;
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(lookback)
+| extend AgentInfo = parse_json(Agent)
+| where tostring(AgentInfo.agentSubjectType) == "agentIDuser"
+| summarize SignIns = count_distinct(Id), CABlocked = count_distinctif(Id, ResultType == "53003")
+    by CallerAgentType = tostring(AgentInfo.agentType), ResourceDisplayName, ConditionalAccessStatus
+| order by SignIns desc
+
+// ── Query 5: Which policies evaluated the agent user sign-ins, and with what result ─────────
+// This is the query that validates the agent user policy of Step 3. It groups by policy id because two policies can share a display name. A sign-in that failed
+// before policy evaluation carries no policy list and leaves no row here.
+// Result on the validation tenant (Advanced Hunting, December 19, 2026): 120 rows, one per policy, each in 5,965 sign-ins: 2 policies with notAppliedAgentIdUsers,
+// 116 with reportOnlyNotAppliedAgentIdUsers and 2 with notEnabled. None is one of the four agent policies, which target agent identities. Those two result values are
+// not in the Graph reference of the result property. The other 22 sign-ins failed with error 700081 (refresh token expired) and carry no policy list.
+// No policy applied to an agent user in this tenant, so this query has not been seen returning success, failure or their report-only equivalents.
+let lookback = 30d;
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(lookback)
+| where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+| mv-expand Pol = parse_json(ConditionalAccessPolicies)
+| summarize SignIns = count_distinct(Id) by Policy = tostring(Pol.displayName), PolicyId = tostring(Pol.id), PolicyResult = tostring(Pol.result)
+| order by SignIns desc
