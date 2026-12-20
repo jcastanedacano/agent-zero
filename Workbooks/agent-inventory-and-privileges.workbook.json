@@ -4,7 +4,7 @@
     {
       "type": 1,
       "content": {
-        "json": "## Agent inventory and privileges\n\nReads the Entra sign-in, audit and Microsoft Graph activity logs in this workspace and shows which agents exist, what they can do and what changed on them. It does not change anything.\n\n**How agents are identified.** The `Agent` column of `AADServicePrincipalSignInLogs` (`agentType` of `agenticAppInstance` or `agentIdentityBlueprintPrincipal`), over the last 90 days. An agent that has not signed in during that period is not listed. Type the object ids (service principal id, app id or blueprint app id) of agents that never signed in, or of agents that are ordinary service principals, in **Extra ids** and every tab includes them. `AgentsInfo` is not used because it has no rows in a workspace without the Defender XDR connector.\n\n**Requires** the diagnostic settings `AADServicePrincipalSignInLogs`, `AuditLogs` and, for the Privileges tab, `MicrosoftGraphActivityLogs` exported to the workspace."
+        "json": "## Agent inventory and privileges\n\nReads the Entra sign-in, audit and Microsoft Graph activity logs in this workspace and shows which agents exist, what they can do and what changed on them. It does not change anything.\n\n**How agents are identified.** The `Agent` column of `AADServicePrincipalSignInLogs` (`agentType` of `agenticAppInstance` or `agentIdentityBlueprintPrincipal`), over the last 90 days. An agent that has not signed in during that period is not listed. Type the object ids (service principal id, app id or blueprint app id) of agents that never signed in, or of agents that are ordinary service principals, in **Extra ids** and the Inventory, Privileges and Sign-in behavior tabs include them. `AgentsInfo` is not used because it has no rows in a workspace without the Defender XDR connector.\n\n**Agent users.** An agent user is the agent's own user account. Its sign-ins are user sign-ins: they are in `AADNonInteractiveUserSignInLogs` (`agentSubjectType` of `agentIDuser` in the `Agent` column), not in `AADServicePrincipalSignInLogs`. Only the **Agent users** tab reads them.\n\n**Requires** the diagnostic settings `AADServicePrincipalSignInLogs`, `AuditLogs`, for the Privileges tab `MicrosoftGraphActivityLogs` and for the Agent users tab `AADNonInteractiveUserSignInLogs`, exported to the workspace."
       },
       "name": "intro"
     },
@@ -106,6 +106,14 @@
             "linkTarget": "parameter",
             "linkLabel": "Sign-in behavior",
             "subTarget": "behavior",
+            "style": "link"
+          },
+          {
+            "id": "d932479e-5d1f-5400-b24e-828690abcc0c",
+            "cellValue": "selectedTab",
+            "linkTarget": "parameter",
+            "linkLabel": "Agent users",
+            "subTarget": "agentusers",
             "style": "link"
           }
         ]
@@ -489,6 +497,163 @@
         "value": "behavior"
       },
       "name": "beh-ca"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "The sign-ins of agent users: which agent users exist and which agent identity is their parent, what Conditional Access did with their sign-ins and which policies evaluated them, and which sign-ins failed. A sign-in is listed by its token subject (`agentSubjectType` of `agentIDuser`), whoever requested the token: the caller (`agentType`) is `notAgentic` when another application requests it for the agent user. The table repeats rows for the same sign-in, so every panel counts distinct sign-in ids. A policy for agent identities does not cover the agent user; the policy for agent users is a separate one, described in the `secure-ca-policy-agents` skill."
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "text-agentusers"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let agent_user_signins = AADNonInteractiveUserSignInLogs\n    | where TimeGenerated > ago({Days}d)\n    | where Agent has \"agentIDuser\"\n    | extend A = parse_json(Agent)\n    | where tostring(A.agentSubjectType) == \"agentIDuser\"\n    | extend CallerType = tostring(A.agentType), ParentId = tolower(tostring(A.agentSubjectParentId));\nlet parents = AADServicePrincipalSignInLogs\n    | where TimeGenerated > ago(90d)\n    | extend AgentType = tostring(parse_json(Agent).agentType)\n    | where AgentType in (\"agenticAppInstance\", \"agentIdentityBlueprintPrincipal\")\n    | summarize ParentAgent = take_any(ServicePrincipalName), ParentType = take_any(AgentType) by ParentId = tolower(ServicePrincipalId);\nagent_user_signins\n| summarize UserDisplayName = take_any(UserDisplayName), UserPrincipalName = take_any(UserPrincipalName), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),\n    SignIns = count_distinct(Id), Failed = count_distinctif(Id, ResultType != \"0\"), CalledByAgent = count_distinctif(Id, CallerType != \"notAgentic\"),\n    IPs = count_distinct(IPAddress), Countries = count_distinct(Location), Resources = make_set(ResourceDisplayName, 5), ConditionalAccess = make_set(ConditionalAccessStatus, 3)\n    by UserId, ParentId\n| join kind=leftouter parents on ParentId\n| project UserDisplayName, UserPrincipalName, UserId, ParentAgent = iff(isempty(ParentAgent), \"(not in the service principal sign-in log)\", ParentAgent), ParentType, ParentId,\n    FirstSeen, LastSeen, SignIns, Failed, CalledByAgent, IPs, Countries, Resources, ConditionalAccess\n| order by LastSeen desc",
+        "size": 0,
+        "title": "Agent users that signed in, with their parent agent",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "showExportToExcel": true,
+        "noDataMessage": "No agent user sign-in in the selected range (the AADNonInteractiveUserSignInLogs diagnostic setting must be on).",
+        "gridSettings": {
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "au-list"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let agent_user_signins = AADNonInteractiveUserSignInLogs\n    | where TimeGenerated > ago({Days}d)\n    | where Agent has \"agentIDuser\"\n    | extend A = parse_json(Agent)\n    | where tostring(A.agentSubjectType) == \"agentIDuser\"\n    | extend CallerType = tostring(A.agentType), ParentId = tolower(tostring(A.agentSubjectParentId));\nagent_user_signins\n| summarize SignIns = count_distinct(Id), Failed = count_distinctif(Id, ResultType != \"0\"), BlockedByCA = count_distinctif(Id, ResultType == \"53003\")\n    by CallerType, AppDisplayName, ResourceDisplayName, ConditionalAccessStatus\n| order by SignIns desc",
+        "size": 0,
+        "title": "Conditional Access outcome of agent user sign-ins, by application and resource",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "showExportToExcel": true,
+        "noDataMessage": "No agent user sign-in in the selected range.",
+        "gridSettings": {
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "au-ca"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let agent_user_signins = AADNonInteractiveUserSignInLogs\n    | where TimeGenerated > ago({Days}d)\n    | where Agent has \"agentIDuser\"\n    | extend A = parse_json(Agent)\n    | where tostring(A.agentSubjectType) == \"agentIDuser\"\n    | extend CallerType = tostring(A.agentType), ParentId = tolower(tostring(A.agentSubjectParentId));\nagent_user_signins\n| extend Pols = parse_json(ConditionalAccessPolicies)\n| extend Pols = iff(array_length(Pols) > 0, Pols, dynamic([{\"result\": \"(no policy list)\"}]))\n| mv-expand Pol = Pols\n| summarize Policies = count_distinctif(tostring(Pol.id), isnotempty(tostring(Pol.id))), SignIns = count_distinct(Id) by PolicyResult = tostring(Pol.result)\n| order by SignIns desc",
+        "size": 0,
+        "title": "Conditional Access policy results on agent user sign-ins",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "showExportToExcel": true,
+        "noDataMessage": "No agent user sign-in in the selected range.",
+        "gridSettings": {
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "au-results"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let agent_user_signins = AADNonInteractiveUserSignInLogs\n    | where TimeGenerated > ago({Days}d)\n    | where Agent has \"agentIDuser\"\n    | extend A = parse_json(Agent)\n    | where tostring(A.agentSubjectType) == \"agentIDuser\"\n    | extend CallerType = tostring(A.agentType), ParentId = tolower(tostring(A.agentSubjectParentId));\nagent_user_signins\n| mv-expand Pol = parse_json(ConditionalAccessPolicies)\n| summarize SignIns = count_distinct(Id), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)\n    by Policy = tostring(Pol.displayName), PolicyId = tostring(Pol.id), PolicyResult = tostring(Pol.result)\n| order by SignIns desc, Policy asc",
+        "size": 0,
+        "title": "Policies that evaluated the agent user sign-ins, one row per policy",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "showExportToExcel": true,
+        "noDataMessage": "No agent user sign-in with a policy list in the selected range.",
+        "gridSettings": {
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "au-policies"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let agent_user_signins = AADNonInteractiveUserSignInLogs\n    | where TimeGenerated > ago({Days}d)\n    | where Agent has \"agentIDuser\"\n    | extend A = parse_json(Agent)\n    | where tostring(A.agentSubjectType) == \"agentIDuser\"\n    | extend CallerType = tostring(A.agentType), ParentId = tolower(tostring(A.agentSubjectParentId));\nagent_user_signins\n| where ResultType != \"0\"\n| summarize SignIns = count_distinct(Id), WithPolicyList = count_distinctif(Id, array_length(parse_json(ConditionalAccessPolicies)) > 0),\n    FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Description = take_any(ResultDescription)\n    by ResultType, CallerType, AppDisplayName, ResourceDisplayName\n| order by SignIns desc",
+        "size": 0,
+        "title": "Failed agent user sign-ins, by error code",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "{Workspace}"
+        ],
+        "visualization": "table",
+        "showExportToExcel": true,
+        "noDataMessage": "No failed agent user sign-in in the selected range.",
+        "gridSettings": {
+          "filter": true
+        }
+      },
+      "conditionalVisibility": {
+        "parameterName": "selectedTab",
+        "comparison": "isEqualTo",
+        "value": "agentusers"
+      },
+      "name": "au-failed"
     }
   ],
   "fallbackResourceIds": [
