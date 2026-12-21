@@ -1,5 +1,5 @@
 // skill: detect-agent-identity-abuse
-// workspace: {workspace-name} | connectors: AADServicePrincipalSignInLogs, AuditLogs-EntraID
+// workspace: {workspace-name} | connectors: AADServicePrincipalSignInLogs, AADNonInteractiveUserSignInLogs, AuditLogs-EntraID
 // Validated on a Sentinel workspace (Oct 2026). The previous version identified agents by name (has_any "agent", "bot",
 // "copilot", "sp-") in all four queries, and Q1 compared the IP with private prefixes (10., 172.16., 192.168.), which never appear
 // as the source of a service principal sign-in. Agents now come from the Agent column of AADServicePrincipalSignInLogs
@@ -14,6 +14,13 @@
 // enforced, and a failure result means the policy blocks the sign-in (ResultType 53003), so it does not
 // coexist with ResultType 0. The Conditional Access coverage of agent sign-ins is read with Query 1 of
 // secure-ca-policy-agents (queries/sentinel-ca-agents.kql).
+// Agent users (validated December 2026 through advanced hunting, 30 days of data). Queries 1 to 4 took agents only from
+// AADServicePrincipalSignInLogs, and an agent user signs in as a user: its sign-ins are in AADNonInteractiveUserSignInLogs, where the
+// Agent column carries agentSubjectType = agentIDuser and agentSubjectParentId (the agent identity it is paired with). None of the four
+// queries saw them: the validation tenant has 1 agent user with 6,038 successful sign-ins in 30 days (6 IPs, 1 country). Queries 5 and 6
+// are Queries 1 and 4 for agent users, and Queries 2 and 3 now also match an agent user by its id. An agent user is selected by
+// agentSubjectType and not by agentType, which says who requested the token (notAgentic and agenticAppInstance both appear on its rows).
+// The table repeats rows per sign-in Id, so Queries 5 and 6 count or deduplicate by Id.
 
 // ── Query 1: Agent signing in from an IP it had not used before ────────────────────────────────────────────
 let lookback = 1h;
@@ -51,7 +58,7 @@ AADServicePrincipalSignInLogs
     strcat("Agent with no IP baseline signed in from ", IPAddress, " (", Location, ")"))
 | order by TimeGenerated desc
 
-// ── Query 2: Agent spawning, an agent identity creates applications or service principals ──────────────────────
+// ── Query 2: Agent spawning, an agent identity or agent user creates applications or service principals ────────
 let lookback = 24h;
 let known_agent_sps = dynamic([]);  // service principals of agents without Entra Agent ID: populate from the watchlist in Step 5
 let agent_instances = AADServicePrincipalSignInLogs
@@ -60,32 +67,65 @@ let agent_instances = AADServicePrincipalSignInLogs
     | summarize by ServicePrincipalId, AppId;
 let agent_sp_ids = set_union(coalesce(toscalar(agent_instances | summarize make_set(ServicePrincipalId)), dynamic([])), known_agent_sps);
 let agent_app_ids = coalesce(toscalar(agent_instances | summarize make_set(AppId)), dynamic([]));
+// Agent users: an agent user is not in AADServicePrincipalSignInLogs. Its id comes from the Agent column of AADNonInteractiveUserSignInLogs
+// (agentSubjectType = agentIDuser) and, as an initiator, it is in InitiatedBy.user.id, not in InitiatedBy.app. The empty UserId filter
+// matters: an empty id in the list would match every creation initiated by an application. The fuzzy union keeps this rule working in a
+// workspace that does not receive AADNonInteractiveUserSignInLogs: the list is then empty (checked with a table name that does not exist).
+let agent_user_ids = coalesce(toscalar(
+    union isfuzzy=true
+        (datatable(UserId:string)[]),
+        (AADNonInteractiveUserSignInLogs
+            | where TimeGenerated > ago(30d)
+            | where Agent has "agentIDuser"
+            | where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+            | where isnotempty(UserId)
+            | project UserId)
+    | summarize make_set(tolower(UserId))), dynamic([]));
 // In AuditLogs the initiator carries servicePrincipalId in some events and appId in others (624 and 692 of 1,534 events initiated by an
 // application in 90 days), so it is compared with both lists. "Create application" does not exist: the credentials operation
 // (Certificates and secrets management) does not create an application.
+// Agent user branch, December 2026, with a 30-day window: 14 creations (11 initiated by an application, 1 by a user, 2 with no initiator
+// id), 0 rows, none from an agent identity or an agent user. The user id of the user-initiated creation is the UserId of that user's
+// sign-ins, so the two columns hold the same id. No real creation by an agent user exists on the validation tenant: that branch was
+// checked with a test datatable (creations by an agent user, by an agent identity, by a person and by an ordinary service).
 AuditLogs
 | where TimeGenerated > ago(lookback)
 | where OperationName in ("Add application", "Add service principal")
 | extend
     InitiatorSpId = tostring(InitiatedBy.app.servicePrincipalId),
     InitiatorAppId = tostring(InitiatedBy.app.appId),
-    InitiatedByApp = tostring(InitiatedBy.app.displayName)
-| where InitiatorSpId in (agent_sp_ids) or InitiatorAppId in (agent_app_ids)
+    InitiatorUserId = tolower(tostring(InitiatedBy.user.id)),
+    InitiatedByApp = tostring(InitiatedBy.app.displayName),
+    InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName)
+| where InitiatorSpId in (agent_sp_ids) or InitiatorAppId in (agent_app_ids) or InitiatorUserId in (agent_user_ids)
+| extend InitiatorKind = iff(InitiatorUserId in (agent_user_ids), "agent user", "agent service principal")
 | extend
     NewEntityName = tostring(TargetResources[0].displayName),
     NewEntityType = tostring(TargetResources[0].type)
-| project TimeGenerated, InitiatedByApp, NewEntityName, NewEntityType, Result
-| extend Alert = strcat("AGENT SPAWNING: '", InitiatedByApp, "' created new SP/App '", NewEntityName, "'")
+| project TimeGenerated, InitiatorKind, InitiatedByApp, InitiatedByUser, NewEntityName, NewEntityType, Result
+| extend Alert = strcat("AGENT SPAWNING: '", coalesce(InitiatedByApp, InitiatedByUser), "' created new SP/App '", NewEntityName, "'")
 | extend Severity = "Critical"
 | order by TimeGenerated desc
 
-// ── Query 3: Privilege escalation, role assigned to an agent ───────────────────────────────────────────────────
+// ── Query 3: Privilege escalation, role assigned to an agent or an agent user ──────────────────────────────────
 let known_agent_sps = dynamic([]);  // service principals of agents without Entra Agent ID: populate from the watchlist in Step 5
 let agent_principals = AADServicePrincipalSignInLogs
     | where TimeGenerated > ago(30d)
     | where tostring(parse_json(Agent).agentType) in ("agenticAppInstance", "agentIdentityBlueprintPrincipal")
     | summarize by ServicePrincipalId;
 let agent_sp_ids = set_union(coalesce(toscalar(agent_principals | summarize make_set(ServicePrincipalId)), dynamic([])), known_agent_sps);
+// Agent users: an agent user is a target of type User, so its id is compared with the agent user ids of AADNonInteractiveUserSignInLogs
+// (agentSubjectType = agentIDuser), as in Query 2. The fuzzy union leaves the list empty in a workspace without that table.
+let agent_user_ids = coalesce(toscalar(
+    union isfuzzy=true
+        (datatable(UserId:string)[]),
+        (AADNonInteractiveUserSignInLogs
+            | where TimeGenerated > ago(30d)
+            | where Agent has "agentIDuser"
+            | where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+            | where isnotempty(UserId)
+            | project UserId)
+    | summarize make_set(tolower(UserId))), dynamic([]));
 AuditLogs
 | where TimeGenerated > ago(24h)
 | where OperationName has_any (
@@ -98,6 +138,10 @@ AuditLogs
 // ("Add member to role", 19 of 47 events in 90 days) the Role target carries no name, the role comes in the
 // Role.DisplayName property of the principal and a user carries userPrincipalName instead of displayName. With both
 // shapes read, all 47 events come out with role and principal. The principal is compared by its id (TR.id), not by name.
+// Agent user branch, December 2026, with a 30-day window: 11 role events, all to a User and all read with role and principal, and the 11
+// target ids are UserId values of the sign-in logs; 0 rows, none to an agent identity or an agent user. No real role assignment to an
+// agent user exists on the validation tenant: that branch was checked with a test datatable (a direct and a PIM assignment to an agent
+// user, a PIM assignment to an agent identity and a direct assignment to a person).
 | mv-apply TR = TargetResources on (
     summarize
         RoleElementName = take_anyif(tostring(TR.displayName), tostring(TR.type) == "Role"),
@@ -108,7 +152,8 @@ AuditLogs
     summarize RoleFromProps = take_anyif(tostring(parse_json(tostring(MP.newValue))), tostring(MP.displayName) == "Role.DisplayName"))
 | extend RoleAssigned = coalesce(RoleElementName, RoleFromProps)
 | extend AssignedBy = coalesce(tostring(InitiatedBy.user.userPrincipalName), tostring(InitiatedBy.app.displayName))
-| where AssignedToId in (agent_sp_ids)
+| where AssignedToId in (agent_sp_ids) or tolower(AssignedToId) in (agent_user_ids)
+| extend AssignedToKind = iff(tolower(AssignedToId) in (agent_user_ids), "agent user", "agent service principal")
 | extend RiskLevel = case(
     RoleAssigned has_any ("Global Administrator", "Privileged Role Administrator",
         "Application Administrator", "Owner", "Contributor"), "Critical",
@@ -116,8 +161,8 @@ AuditLogs
         "SharePoint Administrator"), "High",
     "Medium"
 )
-| project TimeGenerated, AssignedTo, RoleAssigned, AssignedBy, RiskLevel
-| extend Alert = strcat("Role '", RoleAssigned, "' assigned to agent '", AssignedTo, "'")
+| project TimeGenerated, AssignedTo, AssignedToKind, RoleAssigned, AssignedBy, RiskLevel
+| extend Alert = strcat("Role '", RoleAssigned, "' assigned to ", iff(AssignedToKind == "agent user", "agent user", "agent"), " '", AssignedTo, "'")
 | order by RiskLevel asc, TimeGenerated desc
 
 // ── Query 4: Impossible travel for agents ──────────────────────────────────────────────────────────────────────
@@ -149,4 +194,69 @@ agent_signins
     SecondAuth = TimeGenerated2, Location2, IP2 = IPAddress2,
     MinutesBetween = datetime_diff("minute", TimeGenerated2, TimeGenerated)
 | extend Alert = strcat("Impossible travel: ", Location1, " → ", Location2, " in ", MinutesBetween, " min")
+| order by MinutesBetween asc
+
+// ── Query 5: Agent user signing in from an IP it had not used before ───────────────────────────────────────────
+// Query 1 for agent users. One row per agent user and IP: the table repeats rows per sign-in Id, so SignIns counts distinct Ids.
+// ParentId is the agent identity the agent user is paired with (agentSubjectParentId); CallerTypes is who requested the tokens (agentType).
+// Validated December 2026 (1 agent user). As written, 1 hour against 14 days, it returned 0 rows: the 8 sign-ins of the hour came from
+// one of the 4 IPs of the baseline. With a 16-day lookback against a 30-day baseline it returned 2 rows labeled "New IP" (1,060 and 96
+// sign-ins, same country as the baseline), and with no baseline at all it returned the 6 IPs labeled "no baseline".
+// Severity is Medium, not High as in Query 1: this agent user used 2 new IPs in 16 days with no known incident behind them, and an IP
+// it did not use during the baseline window counts as new when it comes back.
+let lookback = 1h;
+let baseline_window = 14d;
+let agent_user_signins = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(baseline_window)
+    | where Agent has "agentIDuser"
+    | extend A = parse_json(Agent)
+    | where tostring(A.agentSubjectType) == "agentIDuser"
+    | where ResultType == "0";  // successful only, as in Query 1
+let baseline = agent_user_signins
+    | where TimeGenerated < ago(lookback)
+    | summarize KnownIPs = make_set(IPAddress, 200) by UserId;
+agent_user_signins
+| where TimeGenerated > ago(lookback)
+| summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), SignIns = count_distinct(Id),
+    Resources = make_set(ResourceDisplayName, 20), CallerTypes = make_set(tostring(A.agentType), 5)
+    by UserId, UserPrincipalName, ParentId = tolower(tostring(A.agentSubjectParentId)), IPAddress, Location
+| join kind=leftouter baseline on UserId
+| where isnull(KnownIPs) or not(set_has_element(KnownIPs, IPAddress))
+| extend Baseline = iff(isnull(KnownIPs), "no baseline", "New IP")
+| extend Severity = iff(Baseline == "New IP", "Medium", "Low")
+| project FirstSeen, LastSeen, UserPrincipalName, UserId, ParentId, IPAddress, Location, SignIns, Resources, CallerTypes, Baseline, Severity
+| extend Alert = iff(Baseline == "New IP",
+    strcat("Agent user signed in from an IP it had not used before: ", IPAddress, " (", Location, ")"),
+    strcat("Agent user with no IP baseline signed in from ", IPAddress, " (", Location, ")"))
+| order by FirstSeen desc
+
+// ── Query 6: Impossible travel for agent users ─────────────────────────────────────────────────────────────────
+// Query 4 for agent users. The table repeats rows per sign-in Id, so each sign-in is reduced to one row before the self-join.
+// Validated December 2026: as written it returned 0 rows (18 sign-ins in 2 hours, a single country), and 0 rows with a 7-day window
+// (1,378 sign-ins, a single country). No real case exists on the validation tenant: the logic was checked with a test datatable (a
+// repeated row, a failed sign-in, a person who is not an agent user and a pair 105 minutes apart), which returned only the US to DE
+// pair 20 minutes apart.
+let detection_window = 2h;
+let travel_minutes   = 60;
+let agent_user_signins = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(detection_window)
+    | where Agent has "agentIDuser"
+    | where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+    | where ResultType == "0"
+    | where isnotempty(Location)
+    | summarize TimeGenerated = min(TimeGenerated) by Id, UserPrincipalName, UserId, IPAddress, Location;
+agent_user_signins
+| join kind=inner (
+    agent_user_signins
+    | project TimeGenerated2 = TimeGenerated, UserId, IPAddress2 = IPAddress, Location2 = Location
+) on UserId
+| where Location != Location2
+| where TimeGenerated < TimeGenerated2  // each pair only once
+| where datetime_diff("minute", TimeGenerated2, TimeGenerated) < travel_minutes
+| project
+    UserPrincipalName, UserId,
+    FirstAuth  = TimeGenerated,  Location1 = Location,  IP1 = IPAddress,
+    SecondAuth = TimeGenerated2, Location2, IP2 = IPAddress2,
+    MinutesBetween = datetime_diff("minute", TimeGenerated2, TimeGenerated)
+| extend Alert = strcat("Impossible travel of an agent user: ", Location1, " to ", Location2, " in ", MinutesBetween, " min")
 | order by MinutesBetween asc
