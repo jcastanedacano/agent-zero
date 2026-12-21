@@ -112,6 +112,8 @@ Learn's agent articles validate with report-only mode and the sign-in logs; they
 
 **Boundary:** the sign-ins of an agent identity at the `AAD Token Exchange Endpoint: Public`, and the token a blueprint requests to create an agent identity, are outside Conditional Access (Learn), so they show `notApplied`. Judge the policy on the sign-ins that request a token for a real resource.
 
+**Agent users are not in this view.** An agent user signs in as a user, so its sign-ins are under **User sign-ins (non-interactive)**, not under **Service principal sign-ins** (Learn: "How to investigate Agent ID interactive sign-ins"). A policy for the agent identity does not apply to its agent user, so check the agent user policy there, or with Queries 4 and 5 of the same file, which read `AADNonInteractiveUserSignInLogs`.
+
 **Document:** screenshot the tab, or save the Query 2 result, for your playbook.
 
 ---
@@ -207,6 +209,8 @@ EntraIdSpnSignInEvents
 **Adjust the threshold** (`ResourceCount > 3`) based on your expected agent scope. An agent declared as a SharePoint reader with access to 12 distinct resources is a scope expansion signal.
 
 **Limit of this query:** `ServicePrincipalName has "agent"` filters by display name, which the creator chooses (see point 5). An agent identity whose name lacks the word is skipped. Treat the result as a lower bound, or join `AgentsInfo` on `EntraAgentID` as Step 7 does.
+
+**Limit of Steps 5 and 6: service principal sign-ins only.** `EntraIdSpnSignInEvents` holds the sign-ins of the agent identity, not those of its agent user. An agent user signs in as a user: on the validation tenant (December 2026) one agent user had 6,059 sign-ins in 30 days in `EntraIdSignInEvents`, all with `LogonType` `nonInteractiveUser`, and none in `EntraIdSpnSignInEvents`. Neither table has a column that marks a row as an agent's, so in Advanced Hunting those sign-ins look like the sign-ins of any user. To select them, read `AADNonInteractiveUserSignInLogs` in Sentinel, where the `Agent` column carries `agentSubjectType` = `agentIDuser`: Queries 4 and 5 of `skills/secure/secure-ca-policy-agents/queries/sentinel-ca-agents.kql` (Conditional Access), Queries 5 and 6 of `skills/detect/detect-agent-identity-abuse/queries/sentinel-identity-abuse.kql` (new IP and impossible travel) and the **Agent users** tab of the [workbook](../Workbooks/README.md).
 
 ---
 
@@ -333,6 +337,7 @@ Validated in report-only on [DATE]: [screenshot or Query 2 output attached].
 
 - What did the Conditional Access tab of the agent sign-in show about the tenant's user MFA policies? How would you document this finding in a configuration hardening guide so that a colleague does not assume a user MFA policy covers agents?
 - When comparing `EntraIdSpnSignInEvents` for agent identities vs. `SigninLogs` for user identities, what fields are present in one but not the other? What does that mean for correlation queries that need to cover both?
+- An agent user's sign-ins are in `EntraIdSignInEvents` with nothing that marks them as an agent's. Which table and which field would you use to select them, and what do Steps 5 and 6 miss in a tenant whose agents act as users?
 
 ---
 

@@ -78,7 +78,7 @@ flowchart LR
 | `detect-alert-prompt-injection-sentinel` | Platform signals | 3 scheduled rules | sentinel-prompt-injection.kql |
 | `detect-anomalous-agent-behavior` | Behavioral/baseline | 3 rules + ID Protection + UEBA | sentinel-agent-baseline.kql |
 | `detect-data-exfiltration-agent` | Volumetric correlation | 5 rules | sentinel-exfiltration.kql |
-| `detect-agent-identity-abuse` | Signature + identity anomaly | 4 rules | sentinel-identity-abuse.kql |
+| `detect-agent-identity-abuse` | Signature + identity anomaly | 6 rules (2 for agent users) | sentinel-identity-abuse.kql |
 | `detect-respond-playbook-agent-containment` | Response (Logic App) | 1 playbook | sentinel-ir-hunting.kql |
 | `detect-security-copilot-triage` | Triage (Security Copilot) | none | No |
 | `detect-sentinel-mcp-server` | Platform integration (Sentinel MCP server) | none | No |
