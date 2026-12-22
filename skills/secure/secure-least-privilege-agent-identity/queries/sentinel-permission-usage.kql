@@ -1,5 +1,5 @@
 // skill: secure-least-privilege-agent-identity
-// workspace: {workspace-name} | connectors: Microsoft Entra ID (AADServicePrincipalSignInLogs, AuditLogs), MicrosoftGraphActivityLogs
+// workspace: {workspace-name} | connectors: Microsoft Entra ID (AADServicePrincipalSignInLogs, AADNonInteractiveUserSignInLogs for Query 5, AuditLogs), MicrosoftGraphActivityLogs
 // Validated on a Sentinel workspace (Oct 2026): the previous version read a Scopes column that AADServicePrincipalSignInLogs does not have (Q1 and Q2 did not compile) and took the permissions
 // from AuditLogs with tostring(AdditionalDetails). Now Q1 cross-references the application permissions the token carries (Roles column of MicrosoftGraphActivityLogs) with what the application does,
 // Q2 uses the resources and the credential type of the sign-ins, Q3 looks for the 401s and 403s after a cutback and Q4 reads the granted permissions in AuditLogs.
@@ -66,3 +66,23 @@ AuditLogs
 | extend HighPrivilegeCount = array_length(HighPrivilegePermissions)
 | project TimeGenerated, GrantType, Resource, Grantee, ConsentType, Initiator, PermissionCount, HighPrivilegeCount, HighPrivilegePermissions
 | order by HighPrivilegeCount desc, TimeGenerated desc
+
+// ── Query 5: Which resources each agent user gets a token for, through which client and credential ───────────────
+// Query 2 for agent users, which sign in as users (AADNonInteractiveUserSignInLogs, Agent column with agentSubjectType = agentIDuser) and are not in AADServicePrincipalSignInLogs.
+// ClientApp is the application that requested the token and CallerType its agentType: agenticAppInstance is the paired agent identity, notAgentic any other client. SignIns counts
+// distinct sign-in Ids, because the table repeats rows. The token of an agent user is a user token: it carries delegated scopes, not application permissions (Roles), so Queries 1
+// and 3, which read MicrosoftGraphActivityLogs by ServicePrincipalId, do not measure what it does.
+// Validated December 2026 through advanced hunting (30 days of data). It returned 4 rows for the 1 agent user of the validation tenant: 3 where a client that is not an agent
+// requested the token with a client assertion and 1 where the agent identity requested it with a federated credential. The agent user obtained 759 tokens for Microsoft Graph and
+// MicrosoftGraphActivityLogs holds no row with its UserId, so no query here says which delegated scopes it uses. The logic was checked with a test datatable (a repeated row, a failed
+// sign-in, a person who is not an agent user and a sign-in older than the window), which returned only the two expected rows.
+let lookback = 30d;
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType == "0"
+| where Agent has "agentIDuser"
+| extend AgentJson = parse_json(Agent)
+| where tostring(AgentJson.agentSubjectType) == "agentIDuser"
+| summarize SignIns = count_distinct(Id), LastSignIn = max(TimeGenerated), Credentials = make_set(ClientCredentialType, 3), IPs = count_distinct(IPAddress)
+    by UserPrincipalName, UserId, ClientApp = AppDisplayName, CallerType = tostring(AgentJson.agentType), ResourceDisplayName
+| order by SignIns desc

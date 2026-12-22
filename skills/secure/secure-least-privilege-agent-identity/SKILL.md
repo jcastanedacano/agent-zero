@@ -84,9 +84,9 @@ Inheritable permissions are what every agent identity of the blueprint receives 
 
 ### Step 2 — Compare with what the agent uses
 
-Query 1 in `queries/` (Microsoft Graph activity logs) lists, per application, the permission names carried by its token, the calls it made and how many were not `GET`. A permission with write capability in the name and no call other than `GET` in 30 days is the first candidate to remove. Query 2 shows the resources each service principal requests tokens for and the credential type it uses.
+Query 1 in `queries/` (Microsoft Graph activity logs) lists, per application, the permission names carried by its token, the calls it made and how many were not `GET`. A permission with write capability in the name and no call other than `GET` in 30 days is the first candidate to remove. Query 2 shows the resources each service principal requests tokens for and the credential type it uses. Query 5 does the same for agent users, which sign in as users and are not in the service principal table, and adds the client that requested each token.
 
-Limits to keep in mind: the Graph activity logs cover Microsoft Graph only; a POST is not always a write (searches and batches are POSTs); and a quarterly job can look unused for 30 days.
+Limits to keep in mind: the Graph activity logs cover Microsoft Graph only; a POST is not always a write (searches and batches are POSTs); and a quarterly job can look unused for 30 days. Queries 1 and 3 read the application permissions of a token (`Roles`) by `ServicePrincipalId`, so they say nothing about an agent user, whose token is a user token with delegated scopes: see the implementation notes.
 
 For each permission answer: does the agent use it, does the documented use case need it, does a lower-privilege permission cover the same need?
 
@@ -155,6 +155,7 @@ Query 4 lists the application and delegated permissions granted in the last 90 d
 - [ ] The narrow replacement is granted
 - [ ] The use case works, and Query 3 shows no new 401 or 403 after the tokens have expired
 - [ ] Query 4 reviewed: no admin consent for all users with a long list of high-privilege delegated permissions that nobody can justify
+- [ ] If the agent has a user account: Query 5 reviewed (the resources it gets tokens for and the clients that request them)
 
 ## Implementation notes
 
@@ -162,4 +163,5 @@ Query 4 lists the application and delegated permissions granted in the last 90 d
 - To get the `appRoleId` of a Graph permission, read the `appRoles` of the Microsoft Graph service principal. `Sites.Selected` for Microsoft Graph and the one of the SharePoint API are separate permissions; this skill uses the Graph one
 - Use Graph Explorer to try the minimum scope before assigning it in production
 - In the validation tenant the delegated grants were the largest finding: 24 grants in 90 days, several of them administrator consents for all users with lists of up to 140 permissions
+- Agent users (added December 2026, validated through advanced hunting on 30 days of data, read only). Query 5 returned 4 rows for the 1 agent user of the validation tenant: 3 where a client that is not an agent requested the token with a client assertion and 1 where the agent identity requested it with a federated credential. What that agent user does with its tokens could not be measured: it obtained 759 tokens for Microsoft Graph in 30 days and `MicrosoftGraphActivityLogs` holds no row with its `UserId` (Learn's Agent ID FAQ says its requests are logged as users, with the agent user id in that column). A query on the delegated scopes an agent user uses was left out for that reason: it could not be checked against a single row
 - Removed in this version, because it does not match Learn or the tenant: queries that read a `Scopes` column that `AADServicePrincipalSignInLogs` does not have, the `User.ReadWrite.All` to `User.Read` substitution (an application cannot hold `User.Read`), `{sharepoint-sp-id}` as the resource of the Graph `Sites.Selected` role, the request to grant a site permission without saying what the caller needs, and the "up to 60 minutes to propagate" figure (the documented wait is the token lifetime)

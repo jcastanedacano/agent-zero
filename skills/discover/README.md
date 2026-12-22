@@ -36,7 +36,7 @@ flowchart LR
         S4["Microsoft Graph beta<br/>agentIdentity query"]
         S5["Foundry Control Plane,<br/>az cognitiveservices, projects REST"]
         S6["Sentinel AzureDiagnostics,<br/>Advanced Hunting AgentsInfo"]
-        S7["Microsoft Entra<br/>AuditLogs, AADServicePrincipalSignInLogs"]
+        S7["Microsoft Entra<br/>AuditLogs, AADServicePrincipalSignInLogs,<br/>AADNonInteractiveUserSignInLogs"]
     end
 
     K1["discover-inventory-agents-copilot-studio"]
@@ -72,7 +72,7 @@ flowchart LR
 |---|---|---|---|
 | `discover-inventory-agents-copilot-studio` | M365 admin center registry, Power Platform inventory, Graph | PowerPlatformAdminActivity, CopilotActivity | sentinel-inventory.kql |
 | `discover-enumerate-foundry-agents` | Microsoft Foundry (Control Plane), Azure CLI | AzureDiagnostics, AgentsInfo | sentinel-foundry.kql |
-| `discover-shadow-ai-entra-principals` | Entra ID, Graph API | AuditLogs, AADServicePrincipalSignInLogs | sentinel-shadow-principals.kql |
+| `discover-shadow-ai-entra-principals` | Entra ID, Graph API | AuditLogs, AADServicePrincipalSignInLogs, AADNonInteractiveUserSignInLogs | sentinel-shadow-principals.kql |
 | `discover-classify-agent-connectors` | Power Platform Admin Center | — | — |
 | `discover-purview-dspm-ai` | Purview DSPM for AI | — | — |
 | `discover-third-party-ai-risk` | Microsoft 365 admin center, Entra ID | — | — |
