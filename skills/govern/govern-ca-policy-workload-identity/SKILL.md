@@ -26,7 +26,7 @@ effort_hours: 8
 - The customer has Entra ID P1 (a hard prerequisite for CA)
 - Workload Identities Premium licenses are required to create or modify a Conditional Access policy scoped to service principals. Existing policies keep working without the license but cannot be modified (Learn)
 
-An agent registered with Entra Agent ID is a different object with its own policy type, its own risk condition and its own license plan: use `secure-ca-policy-agents` for it.
+An agent registered with Entra Agent ID is a different object with its own policy type, its own risk condition and its own license plan: use `secure-ca-policy-agents` for it. The user account such an agent may have (an agent user) is not a service principal either, and the same skill covers it (Queries 4 and 5).
 
 ## Critical implementation constraints
 
