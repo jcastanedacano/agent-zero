@@ -76,7 +76,7 @@ flowchart LR
 | Skill | Detection type | Sentinel rules | KQL |
 |---|---|---|---|
 | `detect-alert-prompt-injection-sentinel` | Platform signals | 3 scheduled rules | sentinel-prompt-injection.kql |
-| `detect-anomalous-agent-behavior` | Behavioral/baseline | 3 rules + ID Protection + UEBA | sentinel-agent-baseline.kql |
+| `detect-anomalous-agent-behavior` | Behavioral/baseline | 6 rules (3 for agent users) + ID Protection + UEBA | sentinel-agent-baseline.kql |
 | `detect-data-exfiltration-agent` | Volumetric correlation | 5 rules | sentinel-exfiltration.kql |
 | `detect-agent-identity-abuse` | Signature + identity anomaly | 6 rules (2 for agent users) | sentinel-identity-abuse.kql |
 | `detect-respond-playbook-agent-containment` | Response (Logic App) | 1 playbook | sentinel-ir-hunting.kql |

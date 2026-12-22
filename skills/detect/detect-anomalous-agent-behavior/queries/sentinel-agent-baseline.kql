@@ -1,5 +1,5 @@
 // skill: detect-anomalous-agent-behavior
-// workspace: {workspace-name} | connectors: Microsoft Entra ID (ServicePrincipalSignInLogs, MicrosoftGraphActivityLogs, RiskyAgents, AgentRiskEvents), Sentinel UEBA (BehaviorAnalytics)
+// workspace: {workspace-name} | connectors: Microsoft Entra ID (ServicePrincipalSignInLogs, NonInteractiveUserSignInLogs, MicrosoftGraphActivityLogs, RiskyAgents, AgentRiskEvents), Sentinel UEBA (BehaviorAnalytics)
 // Validated on a Sentinel workspace (Oct 2026): the previous version read CopilotStudio_CL (a custom table that does not exist in that workspace) for
 // the volume and time-of-day queries, and looked for agents in BehaviorAnalytics by text in the name (agent, sp-, bot) and by the word "Anomalous" in
 // ActivityInsights, which is not a key: ActivityInsights stores True or False indicators such as FirstTimeUserAccessedResource.
@@ -8,6 +8,14 @@
 // Q1 to Q4 compile and ran. In the validation tenant only 2 agent identities signed in over 30 days, with almost no calls to Graph, so with the agent
 // filter they return 0 rows: the logic was exercised with all service principals (Q2 returned one service at 3.03x its baseline, Q4 returned two with
 // off-hours activity). Q5 and Q6 have no rows in that workspace (NOT VERIFIED).
+// Agent users (validated December 2026 through advanced hunting, 30 days of data). Queries 1 to 4 take agents only from
+// AADServicePrincipalSignInLogs, and an agent user signs in as a user: its sign-ins are in AADNonInteractiveUserSignInLogs, where the Agent column
+// carries agentSubjectType = agentIDuser and agentSubjectParentId (the agent identity it is paired with). None of the four queries sees them: the
+// validation tenant has 1 agent user with 6,118 sign-ins in 30 days, always to the same 3 resources and spread over the 24 hours of the day.
+// Queries 7 and 8 are Queries 3 and 4 for agent users. Query 9 is a different signal from Queries 1 and 2, which count Microsoft Graph calls by
+// ServicePrincipalId: MicrosoftGraphActivityLogs holds no row for the agent user in 30 days (0 of 768,262 rows, by UserId or by the token id of
+// its 757 sign-ins to Microsoft Graph, while the same two joins return rows for ordinary users), so Query 9 measures the volume the agent user
+// does produce, its sign-ins. An agent user is selected by agentSubjectType and not by agentType, which says who requested the token.
 
 // ── Query 1: Daily baseline of Graph calls per agent identity (14 days) ──────────────────────────────────────────
 // Requires Entra diagnostics: ServicePrincipalSignInLogs and MicrosoftGraphActivityLogs sent to the workspace.
@@ -122,3 +130,84 @@ BehaviorAnalytics
 | where InvestigationPriority >= 5
 | project TimeGenerated, ServicePrincipal = UserPrincipalName, ActivityType, ActionType, InvestigationPriority, ActivityInsights, SourceIPAddress
 | order by InvestigationPriority desc
+
+// ── Query 7: Agent user requesting a token for a resource it had never used ──────────────────────────────────────
+// Query 3 for agent users. One row per agent user and resource: the table repeats rows per sign-in Id, so SignIns counts distinct Ids.
+// ParentId is the agent identity the agent user is paired with (agentSubjectParentId); CallerTypes is who requested the tokens (agentType).
+// As in Query 3, the known resources include failed sign-ins, and an agent user with no sign-in before the last day returns one row per resource.
+// Validated December 2026 (1 agent user). As written it returned 0 rows: the 201 successful sign-ins of the last day went to the 3
+// resources of the baseline, and no resource was new in the previous 29 days. No real case exists on the validation tenant: the logic was
+// checked with a test datatable (a repeated row, a failed sign-in to a new resource, a resource that only failed in the baseline, a person
+// who is not an agent user and an agent user with no baseline), which returned only the new resource of the first agent user and the row
+// of the second one.
+let agent_user_signins = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(30d)
+    | where Agent has "agentIDuser"
+    | extend A = parse_json(Agent)
+    | where tostring(A.agentSubjectType) == "agentIDuser";
+let known_resources = agent_user_signins
+    | where TimeGenerated < ago(1d)
+    | summarize by UserId, ResourceDisplayName;
+agent_user_signins
+| where TimeGenerated > ago(1d)
+| where ResultType == "0"
+| join kind=leftanti known_resources on UserId, ResourceDisplayName
+| summarize FirstSeen = min(TimeGenerated), SignIns = count_distinct(Id), IPs = make_set(IPAddress, 5),
+    CallerTypes = make_set(tostring(A.agentType), 5)
+    by UserId, UserPrincipalName, ParentId = tolower(tostring(A.agentSubjectParentId)), ResourceDisplayName
+| extend Alert = "First access of an agent user to this resource with no precedent in 30 days"
+| order by FirstSeen desc
+
+// ── Query 8: Agent user sign-ins outside its usual hours ─────────────────────────────────────────────────────────
+// Query 4 for agent users. Only evaluates agent users with at least 20 sign-ins in the baseline. The table repeats rows per sign-in Id, so
+// each sign-in is reduced to one row first.
+// Validated December 2026 (1 agent user). As written it returned 0 rows, and it cannot return one for this agent user: its baseline
+// (2,652 sign-ins in 13 days) covers the 24 hours of the day. It is useful for an agent user that runs on a schedule. No real case exists
+// on the validation tenant: the logic was checked with a test datatable (24 baseline sign-ins in two hours of the day, a repeated row, a
+// sign-in in a usual hour, an agent user with 5 baseline sign-ins and a person who is not an agent user), which returned only the sign-in
+// of the first agent user in an hour it had not used.
+let agent_user_signins = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(14d)
+    | where Agent has "agentIDuser"
+    | where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+    | summarize TimeGenerated = min(TimeGenerated) by Id, UserId, UserPrincipalName
+    | extend HourUTC = datetime_part("hour", TimeGenerated);
+let typical_hours = agent_user_signins
+    | where TimeGenerated < ago(1d)
+    | summarize TypicalHours = make_set(HourUTC, 24), BaselineSignIns = count() by UserId;
+agent_user_signins
+| where TimeGenerated > ago(1d)
+| join kind=inner typical_hours on UserId
+| where BaselineSignIns >= 20
+| where not(set_has_element(TypicalHours, HourUTC))
+| summarize OffHoursSignIns = count(), Hours = make_set(HourUTC) by UserId, UserPrincipalName
+| extend Alert = strcat("Agent user activity outside its usual hours: UTC hours ", tostring(Hours))
+| order by OffHoursSignIns desc
+
+// ── Query 9: Agent user sign-in volume above 3x its daily baseline ───────────────────────────────────────────────
+// The volume signal for agent users. It counts sign-ins (any result), not Microsoft Graph calls: see the file header. The baseline is the
+// daily average over the full UTC days of the previous 14 days (at least 7 days with data), and the table repeats rows per sign-in Id, so
+// each sign-in is reduced to one row first.
+// Validated December 2026 (1 agent user). As written it returned 0 rows: 203 sign-ins in the last 24 hours against an average of 204 per
+// day (13 days, between 180 and 230 a day), a ratio of 1.0 and a threshold of 612. With the factor lowered from 3 to 0.5 it returned the
+// row of the agent user. No real spike exists on the validation tenant: the logic was checked with a test datatable (a repeated row, an
+// agent user at 4x, another at 2x, another with 3 days of baseline and a person who is not an agent user), which returned only the agent
+// user at 4x.
+let agent_user_signins = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > startofday(ago(14d))
+    | where Agent has "agentIDuser"
+    | where tostring(parse_json(Agent).agentSubjectType) == "agentIDuser"
+    | summarize TimeGenerated = min(TimeGenerated) by Id, UserId, UserPrincipalName;
+let baseline = agent_user_signins
+    | where TimeGenerated < startofday(ago(1d))  // full UTC days only
+    | summarize DailySignIns = count() by UserId, Day = bin(TimeGenerated, 1d)
+    | summarize AvgDailySignIns = avg(DailySignIns), DataDays = count() by UserId
+    | where DataDays >= 7;
+agent_user_signins
+| where TimeGenerated > ago(1d)
+| summarize Last24hSignIns = count() by UserId, UserPrincipalName
+| join kind=inner baseline on UserId
+| extend Ratio = round(Last24hSignIns / AvgDailySignIns, 2), Threshold = AvgDailySignIns * 3
+| where Last24hSignIns > Threshold
+| extend Alert = strcat("Anomalous sign-in volume of an agent user: ", Ratio, "x over baseline (", round(AvgDailySignIns, 0), " per day)")
+| project Alert, UserPrincipalName, UserId, Last24hSignIns, AvgDailySignIns, Ratio, Threshold
