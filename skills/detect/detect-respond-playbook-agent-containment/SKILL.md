@@ -155,6 +155,11 @@ GET https://graph.microsoft.com/v1.0/servicePrincipals/{sp-id}
 Then run the sign-in and Graph activity queries (`queries/sentinel-ir-hunting.kql`, Queries 1 and 2) with the **Azure Monitor Logs: Run query and list
 results** action, and add the result as a comment on the Sentinel incident (the Logic App identity needs Microsoft Sentinel Responder on the workspace).
 
+If the agent has a user account (an agent user), run Queries 7 and 8 as well, with the object id and the user principal name of that account. Its sign-ins are user
+sign-ins, in `AADNonInteractiveUserSignInLogs`, so Queries 1 and 2 do not return them: for the agent of the validation tenant, over the same 72 hours, Query 1 returned
+2 rows and Query 7 returned 632. To find the agent user of an agent identity, look in that table for the rows whose `Agent` column carries `agentSubjectType` =
+`agentIDuser` and the object id of the agent identity in `agentSubjectParentId`.
+
 ### Step 4 — Action 2: Quarantine the agent in Copilot Studio (if applicable)
 
 ```http
@@ -186,6 +191,10 @@ Remove the credentials the agent can use: client secrets and certificates on its
 POST https://graph.microsoft.com/v1.0/users/{agent-user-id}/revokeSignInSessions
 ```
 
+Check it with Query 9 of `queries/sentinel-ir-hunting.kql`, with `containment_time` set to the moment of the revocation. A `ResultType` 0 after that moment means the agent
+user still obtains tokens, and `CallerType` says whether the paired agent identity (`agenticAppInstance`) or another client requested them. Query 9 has not been run against
+a contained agent user: see the implementation notes.
+
 ### Step 6 — Action 4: Block the SP in Entra ID (Critical only)
 
 ```http
@@ -200,7 +209,7 @@ Query 5 of `queries/sentinel-ir-hunting.kql`. Set `containment_time` in it to th
 
 ### Step 7 — Action 5: Preserve forensic evidence
 
-Run Queries 1 to 4 and 6 of `queries/sentinel-ir-hunting.kql` for the agent and export the results to a Storage Account (the Log Analytics Export option or a Logic App
+Run Queries 1 to 4 and 6 of `queries/sentinel-ir-hunting.kql` for the agent, and Queries 7 and 8 if it has a user account, and export the results to a Storage Account (the Log Analytics Export option or a Logic App
 Azure Monitor Logs action that writes to Blob Storage), under a retention policy that meets your case requirements. Do it before the destructive steps
 (deleting the agent or its identity), because they remove the objects the evidence refers to.
 
@@ -234,6 +243,7 @@ Logic App → Add action → Approvals → Start and wait for an approval
 - [ ] Enrichment appears as a comment on the Sentinel incident
 - [ ] The Graph calls return success (204 for `confirmCompromised`, 204 for the `PATCH`) in the Logic App run history
 - [ ] Query 5 shows `ResultType` 7000112 for sign-ins after containment, and no `ResultType` 0 once the issued tokens expire
+- [ ] If the agent has a user account: Query 9 shows no `ResultType` 0 for it after containment
 - [ ] Notification reaches the Teams AISOC-Alerts channel
 - [ ] Containment action log available in the Logic App run history
 
@@ -246,6 +256,9 @@ Logic App → Add action → Approvals → Start and wait for an approval
 - `disabledByMicrosoftStatus` is set by Microsoft (`NotDisabled` or `DisabledDueToViolationOfServicesAgreement`): an admin cannot set it to disable an application
 - For the notification channel: create a dedicated Teams channel for AISOC alerts before deploying the playbook
 - Queries 1 to 6 ran on the validation workspace with real values; the agent-specific rows (Copilot Studio `AgentName`, agent sign-ins) were absent there
+- **Agent users** (added December 2026, validated through advanced hunting on 30 days of data, read only). Queries 1 to 6 follow the agent by its service principal or its appId and never read `AADNonInteractiveUserSignInLogs`, where an agent user signs in. For the agent of the validation tenant, over the same 72 hours, Query 1 returned 2 rows (sign-ins of the agent identity) and Query 7 returned 632 (sign-ins of its agent user, 628 successful and 4 failed)
+- Queries 7 and 8 returned only sign-in rows: the agent user has no row in `AuditLogs`, `MicrosoftGraphActivityLogs` or `OfficeActivity` in 30 days, although it obtained 759 tokens for Microsoft Graph in that time. Learn (Agent ID FAQ) says that what an agent's user account does appears as a user in the audit logs and that its Graph requests are logged with the agent user id in `UserId`, which is how those branches match it. They were checked with an ordinary user in place of the agent user (window widened to 30 days: the four branches returned rows) and with test datatables that returned only the expected rows. `OfficeActivity` is matched by user principal name because its `UserKey` is the object id only for some workloads
+- Query 9 ran against an agent user that was not contained: 202 successful sign-ins and 4 rejected with 700081 (an expired refresh token) in 24 hours. Not verified: the result codes of a contained agent user. `ResultType` 50057 (account disabled) and 50173 (grant revoked) come from Learn's error reference for users. The validation tenant is read only, so no agent user was disabled or had its sessions revoked, and whether `revokeSignInSessions` stops the tokens that the agent identity requests for its agent user was not observed. Queries 7 to 9 ran through advanced hunting, not in the workspace directly
 - Removed in this version, because Microsoft Learn (Oct 2026) does not document them: a Power Platform `.../appmanagement/.../bots/{bot-id}/disable` call, a PATCH of
   `disabledByMicrosoftStatus` to `DisabledDueToViolation`, `POST /servicePrincipals/{id}/revokeSignInSessions` (the action exists for users only), the ATLAS IDs as an
   incident trigger filter, `$select=owners` (owners is a navigation property: `$expand`), and the `CopilotStudio_CL`, `FoundryAgents_CL` and `PurviewAuditLog` tables in the evidence query

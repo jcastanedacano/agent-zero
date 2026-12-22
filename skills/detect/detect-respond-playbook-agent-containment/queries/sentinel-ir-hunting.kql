@@ -7,6 +7,12 @@
 // CopilotActivity or AuditLogs for that value. Replace {agent-name}, {agent-sp-id} (service principal object id) and {agent-app-id} (appId).
 // Queries 3, 5 and 6 also take a time (compromise_time or containment_time). It defaults to a relative window (the last 72 h or 24 h) so the
 // query parses and runs as pasted; for a real investigation set the exact time, for example datetime(2026-10-21T14:30:00Z).
+// Agent users (added December 2026, validated through advanced hunting on 30 days of data). Queries 1 to 6 follow the agent by its service principal
+// or its appId. An agent that has a user account (an agent user) also signs in as that user, and those sign-ins are in
+// AADNonInteractiveUserSignInLogs, not in AADServicePrincipalSignInLogs. For the agent of the validation tenant, over the same 72 hours, Query 1
+// returned 2 rows for the agent identity and Query 7 632 for its agent user. Queries 7 to 9 are Queries 1, 2 and 5 for the agent user: replace
+// {agent-user-id} (object id of the user account) and {agent-user-upn} (its user principal name). The agent identity it is paired with is in
+// agentSubjectParentId of the Agent column.
 
 // ── Query 1: Full activity timeline of an agent (last 72 h) ──────────────────────────────────────────────────────
 let agent_name = "{agent-name}";      // agent displayName
@@ -140,3 +146,89 @@ OfficeActivity
     Recipients = ItemJson.Recipients,
     MessageId  = tostring(ItemJson.InternetMessageId)
 | order by TimeGenerated asc
+
+// ── Query 7: Activity timeline of the agent's user account (last 72 h) ───────────────────────────────────────────
+// Query 1 for an agent user. The sign-in table repeats rows for the same sign-in, so each Id is reduced to its first row. Actor is the IP and who
+// requested the token (agentType: agenticAppInstance for the paired agent identity, notAgentic for any other client). Learn (Agent ID FAQ): what
+// an agent's user account does appears as a user in the audit logs, and its Microsoft Graph requests are logged as users, with the agent user id
+// in UserId. OfficeActivity is matched by user principal name, because its UserKey is the object id only for some workloads.
+// Validated December 2026 (1 agent user). As written it returned 632 rows in 72 hours, all of them sign-ins (628 successful, 4 failed): the agent
+// user has no row in AuditLogs, MicrosoftGraphActivityLogs or OfficeActivity in 30 days. Those three branches were checked in two ways: with an
+// ordinary user in place of the agent user and the window widened to 30 days the four branches returned rows, and a test datatable (a repeated
+// sign-in, a failed one, rows of another user, rows of a service principal with the same id and a row outside the window) returned only the
+// five expected rows.
+let agent_user     = "{agent-user-id}";     // object id of the agent's user account
+let agent_user_upn = "{agent-user-upn}";    // its user principal name
+let ir_window      = 72h;
+union
+    // Sign-ins of the agent user
+    (AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(ir_window)
+    | where UserId == agent_user
+    | summarize arg_min(TimeGenerated, ResultType, ResourceDisplayName, IPAddress, Agent) by Id
+    | project TimeGenerated, Source = "EntraSignIn", Event = strcat("SignIn-", ResultType), Detail = ResourceDisplayName,
+        Actor = strcat(IPAddress, " (caller: ", tostring(parse_json(Agent).agentType), ")")),
+    // Directory changes made by the agent user
+    (AuditLogs
+    | where TimeGenerated > ago(ir_window)
+    | where tostring(InitiatedBy.user.id) == agent_user
+    | project TimeGenerated, Source = "AuditLog", Event = OperationName, Detail = tostring(TargetResources[0].displayName), Actor = "Agent user"),
+    // Microsoft Graph calls made with a token of the agent user
+    (MicrosoftGraphActivityLogs
+    | where TimeGenerated > ago(ir_window)
+    | where UserId == agent_user
+    | project TimeGenerated, Source = "GraphApi", Event = strcat(RequestMethod, " ", ResponseStatusCode), Detail = tostring(split(RequestUri, "?")[0]), Actor = IPAddress),
+    // Files, mail and Teams activity recorded under the agent user
+    (OfficeActivity
+    | where TimeGenerated > ago(ir_window)
+    | where UserId =~ agent_user_upn
+    | project TimeGenerated, Source = "OfficeActivity", Event = Operation, Detail = coalesce(SourceFileName, OfficeObjectId), Actor = ClientIP)
+| order by TimeGenerated asc
+
+// ── Query 8: Resources the agent's user account obtained tokens for (scope of impact) ────────────────────────────
+// Query 2 for an agent user. CallCount counts distinct sign-in Ids. Callers is the client application of each token request with its agentType,
+// so a token requested by a client other than the paired agent identity stands out. The Microsoft Graph branch counts calls by UserId.
+// Validated December 2026 (1 agent user). As written it returned 3 rows in 72 hours, one per resource, one of them with two callers, and no
+// Microsoft Graph row (see Query 7). A test datatable (a repeated sign-in, a failed one, another user, a row outside the window and Graph
+// calls to two endpoints) returned only the three expected rows.
+let agent_user = "{agent-user-id}";
+let ir_window  = 72h;
+union
+    (AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(ir_window)
+    | where UserId == agent_user
+    | where ResultType == "0"
+    | summarize FirstAccess = min(TimeGenerated), LastAccess = max(TimeGenerated), CallCount = count_distinct(Id), UniqueIPs = make_set(IPAddress, 10),
+        Callers = make_set(strcat(AppDisplayName, " (", tostring(parse_json(Agent).agentType), ")"), 5)
+        by Resource = ResourceDisplayName
+    | extend Channel = "EntraSignIn"),
+    (MicrosoftGraphActivityLogs
+    | where TimeGenerated > ago(ir_window)
+    | where UserId == agent_user
+    | extend Resource = extract(@"graph\.microsoft\.com/(?:v1\.0|beta)/([^/?]+)", 1, RequestUri)
+    | summarize FirstAccess = min(TimeGenerated), LastAccess = max(TimeGenerated), CallCount = count(), UniqueIPs = make_set(IPAddress, 10), Methods = make_set(RequestMethod, 5)
+        by Resource
+    | extend Channel = "GraphApi")
+| order by CallCount desc
+
+// ── Query 9: Verify containment of the agent's user account: sign-ins after the block ────────────────────────────
+// Query 5 for an agent user. Learn's error reference gives AADSTS50057 for a disabled user account and AADSTS50173 for a revoked grant, which
+// is what revoking the sessions of a user causes on its refresh tokens. Any ResultType 0 after containment means the agent user still obtains
+// tokens: CallerType says whether the paired agent identity (agenticAppInstance) or another client requested them.
+// Validated December 2026 on an agent user that was not contained: as written it returned 202 successful sign-ins and 4 rejected for another
+// reason (700081, an expired refresh token) in 24 hours. The two containment codes are NOT VERIFIED on an agent user: the validation tenant is
+// read only, so no agent user was disabled or had its sessions revoked. A test datatable with the four result codes, a repeated sign-in,
+// another user and a sign-in before the containment time returned the four statuses, one row each.
+let agent_user       = "{agent-user-id}";
+let containment_time = ago(24h);  // REPLACE with the time of containment, for example datetime(2026-10-21T14:30:00Z); the default also lists sign-ins before it
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated > containment_time
+| where UserId == agent_user
+| summarize arg_min(TimeGenerated, ResultType, ResultDescription, IPAddress, ResourceDisplayName, Agent) by Id
+| project TimeGenerated, ResultType, ResultDescription, IPAddress, ResourceDisplayName, CallerType = tostring(parse_json(Agent).agentType)
+| extend Status = case(
+    ResultType == "0", "Successful access after containment: review",
+    ResultType == "50057", "Blocked: the user account is disabled",
+    ResultType == "50173", "Rejected: the grant was revoked",
+    strcat("Rejected for another reason (", ResultType, ")"))
+| order by TimeGenerated desc
