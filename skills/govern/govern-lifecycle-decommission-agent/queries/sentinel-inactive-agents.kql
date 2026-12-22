@@ -5,6 +5,7 @@
 // diagnostics of the Foundry account, Q4 the Agent column of AADServicePrincipalSignInLogs, and Q2 and Q5 the AgentsInfo and IdentityInfo inventory. All compile and
 // ran; Q1 and Q3 returned no rows (no inactive agent or account in the validation tenant), Q4 and Q5 were exercised with rows.
 // No query measures the "use" of an agent that never appears in an activity table: always cross-check with the inventory.
+// Query 6 (added December 2026) reads the agent users, which sign in as users in AADNonInteractiveUserSignInLogs and are not in the table Query 4 reads.
 
 // ── Query 1: Agents with recorded interactions that have had no activity for 30 days (Copilot Studio and Agent Builder) ────
 // CopilotActivity only knows the agents that had at least one interaction within the workspace retention.
@@ -41,6 +42,8 @@ AzureDiagnostics
 // ── Query 4: Entra agent identities with no sign-in in 30 days ──────────────────────────────────────────────────────
 // The Agent column of AADServicePrincipalSignInLogs is a JSON with agentType (agenticAppInstance, agentIdentityBlueprintPrincipal or notAgentic).
 // It only sees identities that signed in within the retention: an identity that never signed in does not appear, compare it with the Entra list.
+// An agent identity that works through its agent user signs in here only now and then, while the agent user signs in as a user: check Query 6
+// before treating it as inactive.
 AADServicePrincipalSignInLogs
 | extend AgentType = tostring(parse_json(Agent).agentType)
 | where isnotempty(AgentType) and AgentType != "notAgentic"
@@ -74,3 +77,39 @@ agents
 | where OwnerState != "Active"
 | project Name, Platform, AgentId, OwnerId, OwnerUpn, OwnerState, LastUpdatedDateTime
 | order by Platform asc, Name asc
+
+// ── Query 6: Agent users: last sign-in, next to the last sign-in of the paired agent identity ────────────────────
+// Query 4 only reads AADServicePrincipalSignInLogs. An agent user signs in as a user, in AADNonInteractiveUserSignInLogs (Agent column:
+// agentSubjectType = agentIDuser, agentSubjectParentId = the agent identity it is paired with), so an agent can be busy there while its agent
+// identity shows few service principal sign-ins, or none. One row per agent user; UserSignIns and IdentitySignIns count distinct sign-in Ids,
+// because both tables repeat rows. The window (90 days) is longer than the inactivity threshold (30 days). An agent user with no sign-in in
+// the window does not appear: compare with the list of agent users in Entra.
+// Validated December 2026 through advanced hunting, which reaches 30 days, so the 90-day window was exercised up to 30. It returned the 1 agent
+// user of the validation tenant with status Active: 6,126 sign-ins, on every day of those 30, against 13 service principal sign-ins of its
+// agent identity on 9 days, with up to 7 days from one of those days to the next. No inactive agent user and no silent agent identity exists
+// there: the logic was checked with a test datatable (an agent user at 40 days, an agent identity last seen 45 days ago, another never seen, a
+// parent id in another letter case, a repeated row, a sign-in older than the window and a person who is not an agent user), which returned
+// the four expected rows.
+let lookback = 90d;
+let agent_users = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated > ago(lookback)
+    | where Agent has "agentIDuser"
+    | extend AgentJson = parse_json(Agent)
+    | where tostring(AgentJson.agentSubjectType) == "agentIDuser"
+    | summarize UserLastSignIn = max(TimeGenerated), UserSignIns = count_distinct(Id)
+        by UserId, UserPrincipalName, ParentId = tolower(tostring(AgentJson.agentSubjectParentId));
+let identities = AADServicePrincipalSignInLogs
+    | where TimeGenerated > ago(lookback)
+    | summarize IdentityLastSignIn = max(TimeGenerated), IdentitySignIns = count_distinct(Id), AgentIdentityName = take_any(ServicePrincipalName)
+        by ParentId = tolower(ServicePrincipalId);
+agent_users
+| join kind=leftouter identities on ParentId
+| extend UserDaysSinceSignIn = datetime_diff("day", now(), UserLastSignIn),
+         IdentityDaysSinceSignIn = datetime_diff("day", now(), IdentityLastSignIn)
+| extend Status = case(
+    UserDaysSinceSignIn > 30, "Agent user inactive: decommission candidate",
+    isnull(IdentityLastSignIn) or IdentityDaysSinceSignIn > 30, "Agent user active, agent identity silent in the service principal table: not inactive",
+    "Active")
+| project UserPrincipalName, UserId, AgentIdentityName, ParentId, UserLastSignIn, UserSignIns, UserDaysSinceSignIn,
+    IdentityLastSignIn, IdentitySignIns, IdentityDaysSinceSignIn, Status
+| order by UserDaysSinceSignIn desc
