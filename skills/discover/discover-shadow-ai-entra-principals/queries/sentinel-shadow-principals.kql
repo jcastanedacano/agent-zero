@@ -1,5 +1,5 @@
 // skill: discover-shadow-ai-entra-principals
-// workspace: {workspace-name} | connectors: Microsoft Entra ID (AuditLogs, AADServicePrincipalSignInLogs)
+// workspace: {workspace-name} | connectors: Microsoft Entra ID (AuditLogs, AADServicePrincipalSignInLogs, AADNonInteractiveUserSignInLogs for Query 4)
 // Validated on a Sentinel workspace (Oct 2026). The previous version read the AppId in modifiedProperties[0] (the position changes: "Add application"
 // carries 14 different properties and "Add service principal" 11), looked for the permissions in AdditionalDetails, which does not carry them
 // (delegated scopes are in DelegatedPermissionGrant.Scope and application roles in AppRole.Value), and the "Inactive" status of Q3 could not occur
@@ -91,3 +91,28 @@ AADServicePrincipalSignInLogs
     "Active: normal"
 )
 | order by DaysSinceLastSignIn desc
+
+// ── Query 4: Agent users seen in the sign-in logs, with the agent identity each one is paired with ───────────────
+// An agent user is a user account paired 1:1 with an agent identity. It is not a service principal, so Queries 1 to 3 never list it. It signs
+// in as a user, in AADNonInteractiveUserSignInLogs, where the Agent column carries agentSubjectType = agentIDuser and agentSubjectParentId (the
+// agent identity). Callers is who requested its tokens: the client application and its agentType (agenticAppInstance for the paired agent
+// identity, notAgentic for any other client). SignInCount counts distinct sign-in Ids, because the table repeats rows. An agent user that
+// never signed in does not appear here: list them in Graph (Step 1 of the skill).
+// Validated December 2026 through advanced hunting, which reaches 30 days, so the 90-day window was exercised up to 30. It returned the 1 agent
+// user of the validation tenant: 6,126 sign-ins from 7 IPs to 3 resources, through 3 callers. The logic was checked with a test datatable (a
+// repeated row, a person who is not an agent user and a sign-in older than the window), which returned only the two agent users.
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(90d)
+| where Agent has "agentIDuser"
+| extend AgentJson = parse_json(Agent)
+| where tostring(AgentJson.agentSubjectType) == "agentIDuser"
+| summarize
+    FirstSeen   = min(TimeGenerated),
+    LastSignIn  = max(TimeGenerated),
+    SignInCount = count_distinct(Id),
+    UniqueIPs   = count_distinct(IPAddress),
+    Resources   = make_set(ResourceDisplayName, 10),
+    Callers     = make_set(strcat(AppDisplayName, " (", tostring(AgentJson.agentType), ")"), 10)
+  by UserPrincipalName, UserId, ParentAgentIdentityId = tostring(AgentJson.agentSubjectParentId)
+| extend DaysSinceLastSignIn = datetime_diff("day", now(), LastSignIn)
+| order by LastSignIn desc
