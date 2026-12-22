@@ -77,7 +77,7 @@ flowchart LR
     class BL orange
 ```
 
-**How to read it.** Each row is one signal, where it is read, and the step that turns it into a rule or a query. The last row groups the three signals of an agent user, which are read in a different table. Only Query 5 reads a detection the platform already computed, and a risk level blocks the agent only if a Conditional Access policy on Agent risk exists.
+**How to read it.** Each row is one signal, where it is read, and the step that turns it into a rule or a query. The agent user row groups its three signals, which are read in a different table. Only Query 5 reads a detection the platform already computed, and a risk level blocks the agent only if a Conditional Access policy on Agent risk exists.
 
 ## Prerequisites
 
